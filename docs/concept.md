@@ -1,0 +1,159 @@
+PROJECT CONCEPT: DACHSHUND GAME NIGHT TRACKER
+=============================================
+
+Working title ideas: Dackel Den, Long Boi Lounge, The Wiener Circle
+
+
+1. OVERVIEW
+-----------
+A simple app for tracking scores during board game nights. A group plays several
+board games in one evening, records a result for each game, and the app keeps a
+running leaderboard for the night. At the end there is a night summary, and over
+time the app builds up history and stats.
+
+This is a tracker only. There is no game logic and no realtime gameplay. The app
+is mainly data entry, storage and statistics.
+
+Platform: the app runs on a laptop or a designated screen (for example a laptop
+or monitor next to the game table). Mobile support is neither needed nor wanted.
+The design targets wide landscape screens only.
+
+
+2. CORE CONCEPTS AND DATA MODEL
+-------------------------------
+- Player: name, avatar (guests can be added by just typing a name)
+- Night: date, players, optional name/location
+- Game played: which board game, which night, points per player
+- Board game: name (v1 has no scoring types; placement and win/lose may follow later)
+
+
+3. SCREENS
+----------
+First sketch (v1):
+1. Home: start a new night, list of past nights
+2. Night in progress: running leaderboard, current game, "add game result" button
+3. Add result: pick the game, then adjust points per player with a +/- control
+   behind each player's name
+4. Night summary: final standings, "winner of the night" moment
+
+Later:
+5. Profile / stats: per-player history (wins, best games, etc.)
+
+The layout of the first sketch should leave room for later features: an avatar slot
+in the header and a "now playing" strip on the night-in-progress screen.
+
+Layout notes for a laptop / designated screen:
+- Desktop landscape layout only, no responsive or mobile breakpoints.
+- The night-in-progress screen doubles as the table display: the leaderboard is
+  large and readable from a few meters away, with generous type sizes.
+- Wide screens suit the horizontal dachshund bars well; use the full width.
+
+
+4. DESIGN GUIDELINES
+--------------------
+Fixed rules:
+- Clean and minimal UI.
+- Everything follows a dachshund theme.
+- Maximum 3 colors: white background, black text, brown for highlights.
+- Dachshund icons/images are placed strategically, to keep the theme without
+  cluttering the minimal look.
+
+Design ideas within those rules (the theme leans on "the long body"):
+- Leaderboard: each player is a dachshund whose body stretches horizontally in
+  proportion to their points. The longest dog is winning.
+- Winner of the night: a dachshund with a small trophy or ribbon in brown.
+- Empty states: a sleeping dachshund ("No games yet. Time to play.").
+- Loading states: a sniffing dachshund.
+- Dividers: a thin line with a tail and a nose at the ends.
+- Avatars: default dachshund silhouette; uploaded profile pics get a brown ring.
+- Icons: simple line art in black with brown fills, one clean typeface, generous
+  whitespace.
+- Rankings and states: use brown tints and black weight instead of adding new
+  colors (e.g. for errors or success), to respect the 3-color limit.
+- Scoring input: designed for mouse and keyboard. Number fields with keyboard
+  entry and Tab/Enter navigation, plus clear +/- buttons for quick adjustments.
+  Targets stay comfortably large because the screen may be viewed from a
+  distance, but touch optimization is not a goal.
+
+
+5. FUTURE FUNCTIONALITY (not part of the first sketch, but keep in mind)
+------------------------------------------------------------------------
+- Persistent user storage
+- User profile picture
+- Game in progress screen while a night is running
+- Spotify API integration to show what music is playing during a night
+
+
+6. TECH STACK OPTIONS
+---------------------
+Platform: desktop web app running in a browser on the laptop or designated
+screen. No PWA, no native app and no mobile layout are required.
+
+- Option A: Local-first web app (recommended for v1).
+    Frontend: React + Vite or SvelteKit, with Tailwind. The three colors map
+    neatly to Tailwind theme tokens. SvelteKit has less boilerplate and nice
+    animations, React has the largest ecosystem.
+    Storage: everything in the browser (IndexedDB, or localStorage for the very
+    first sketch), no accounts. Works offline, which suits game nights in
+    basements and cafes. Fits the single-device setup well.
+- Option B: Web app with a backend.
+    Same frontend, plus Supabase (Postgres, auth, file storage for profile
+    pics). Worth it once data should survive across browsers or devices, or if
+    profile pics and accounts become important. Realtime is not needed with a
+    single shared screen.
+- Option C: Desktop wrapper (Electron or Tauri) around the same web app.
+    Only if a standalone, installable desktop app is wanted, with reliable file
+    storage and a kiosk-style fullscreen mode. Optional, can be added later
+    without changing the frontend.
+- Not recommended: React Native / Expo and PWA-specific work (mobile is out of
+  scope), Next.js (no need for server rendering or SEO), Firebase (similar to
+  Supabase but NoSQL), custom Node + Postgres (most control, most work).
+
+Spotify (later):
+- Web API "currently playing" endpoint with OAuth (PKCE), polled every few
+  seconds. Treat it as optional and build it last. Check Spotify's current
+  developer-mode limits early, since apps in development mode can only serve a
+  small allowlisted set of users until approved.
+
+Current recommendation:
+SvelteKit or React with Vite and Tailwind, local-first storage in the browser
+for v1. Add Supabase later if cross-device persistence or profile pic uploads
+require it, and consider Tauri/Electron only if a standalone desktop app is
+wanted.
+
+
+7. OPEN DECISIONS
+-----------------
+- Later scoring models: placement, co-op win/lose and teams, plus placement-based
+  night points (e.g. 3/2/1 for 1st/2nd/3rd), since raw point totals are unfair
+  across games with different scales. Not needed for v1.
+- Guests: allow quick "just type a name" players so a night can start without
+  signing up.
+- Backup / export: with local-first storage, decide how history is protected
+  against cleared browser data (e.g. JSON export/import).
+
+Settled:
+- One device, one person entering all scores, so accounts and realtime are not
+  needed for v1.
+- Scoring v1: manual points only. Each player has a +/- control behind their
+  name, and points are added or subtracted by hand. No placement, co-op or team
+  modes in v1.
+- Night winner v1: the player with the most points in total across the night.
+
+
+8. RISKS
+--------
+- Scoring model complexity is deferred by the points-only v1, but adding
+  placement, co-op and teams later may force data model changes.
+- Browser-only storage can be lost if the browser data is cleared; plan an
+  export or a later backend.
+- Spotify is the riskiest dependency because of API limits and policy changes.
+  Keep it optional.
+- The strict 3-color limit needs care for status and feedback states.
+
+
+9. SUGGESTED NEXT STEPS
+-----------------------
+1. Build a clickable HTML prototype of the main screens (home, night in progress,
+   leaderboard) in the three-color dachshund style, at laptop / widescreen size.
+2. Confirm local-first storage for v1 and decide when a backend becomes necessary.

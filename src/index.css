@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/* The 3-color rule is enforced here: the default Tailwind palette is removed.
+   Only white, ink (black text) and brown (+ two tints of the brown) exist. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #111111;
+  --color-brown: #8a5a2b;
+  --color-tint: #efe8e1; /* brown at ~14% */
+  --color-tint-strong: #ceb9a6; /* brown at ~42% */
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+@layer base {
+  html, body { @apply bg-white text-ink font-sans; }
+  body { min-width: 1100px; } /* desktop landscape only, no mobile breakpoints */
+  h1 { @apply font-extrabold tracking-tight; }
+}
+
+@layer components {
+  .btn { @apply inline-block cursor-pointer rounded-2xl border-[3px] border-ink bg-brown px-7 py-4 text-center text-[22px] font-bold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-alt { @apply bg-white text-ink hover:bg-tint; }
+  .field { @apply w-full rounded-xl border-[3px] border-ink bg-white px-4 py-3.5 text-[22px] outline-none focus:ring-4 focus:ring-tint-strong; }
+  .card { @apply mb-3.5 flex cursor-pointer items-center gap-5 rounded-2xl border-[3px] border-ink bg-white px-6 py-5 hover:bg-tint; }
+  .tag { @apply rounded-full border-2 border-brown px-3 py-0.5 text-[15px] font-bold text-brown; }
+  .label { @apply mb-1.5 block text-lg font-bold; }
+}
+
+/* Stretching dachshund: tail + body (flexes with points) + head. */
+.dog { --fill: var(--color-tint-strong); display: flex; align-items: flex-end; height: 100px; padding-bottom: 16px; transition: width 0.5s ease; }
+.dog.lead { --fill: var(--color-brown); }
+.dog-tail { width: 30px; height: 46px; margin-right: -4px; flex: none; }
+.dog-body { position: relative; flex: 1; min-width: 30px; height: 46px; background: var(--fill); border: 4px solid var(--color-ink); border-radius: 26px; }
+.dog-body::before, .dog-body::after { content: ''; position: absolute; bottom: -20px; width: 18px; height: 20px; background: var(--fill); border: 4px solid var(--color-ink); border-top: 0; border-radius: 0 0 8px 8px; }
+.dog-body::before { left: 11%; }
+.dog-body::after { right: 11%; }
+.dog-head { width: 88px; height: 70px; margin-left: -8px; flex: none; }
+
+@keyframes sniff { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
+.sniff { animation: sniff 1s ease-in-out infinite; }

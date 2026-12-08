@@ -1,4 +1,4 @@
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { rankPlayers } from '@/domain/scoring';
@@ -16,6 +16,7 @@ export default function NightPage() {
   const data = useNight(id);
   const { finishNight } = useData();
   const navigate = useNavigate();
+  const from: Record<string, number> | undefined = useLocation().state?.from;
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
   const last = games[games.length - 1];
@@ -33,7 +34,7 @@ export default function NightPage() {
         <Link to={`/night/${night.id}/add`} className="btn">+ Add game result</Link>
       </div>
       <Divider />
-      {games.length ? <Leaderboard ranked={ranked} /> : <EmptyState />}
+      {games.length ? <Leaderboard ranked={ranked} from={from} /> : <EmptyState />}
       <div className="grid grid-cols-[1.4fr_1fr] gap-12">
         <div>
           <h2 className="mb-4 text-3xl font-bold">Games tonight</h2>

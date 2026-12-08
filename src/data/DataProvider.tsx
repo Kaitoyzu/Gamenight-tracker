@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { emptySnapshot, type BoardGame, type Night, type Player, type Snapshot } from '@/domain/types';
 import { repository } from '@/storage';
 import { applyPlayerChange, reopen } from '@/domain/nightEdit';
+import { editGame, findBoardGame } from '@/domain/gameEdit';
 import { newId } from '@/lib/id';
 import { LoadingState } from '@/components/LoadingState';
 
@@ -16,6 +17,9 @@ interface DataApi {
   snapshot: Snapshot;
   startNight(input: { name: string; location: string; playerNames: string[] }): Promise<string>;
   addGame(nightId: string, gameName: string, scores: Record<string, number>): Promise<void>;
+  /** Corrects a result. A new game name points it to another board game; nothing is renamed. */
+  updateGame(gameId: string, gameName: string, scores: Record<string, number>): Promise<void>;
+  deleteGame(gameId: string): Promise<void>;
   finishNight(nightId: string): Promise<void>;
   /** Saves edited night details. Removed players lose their scores, added players get 0 in existing games. */
   updateNight(nightId: string, input: NightInput): Promise<void>;
@@ -54,6 +58,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return { players, playerIds };
   };
 
+  /** The board game for a typed name, created if unknown. */
+  const resolveBoardGame = async (name: string, currentId?: string) => {
+    const known = findBoardGame(ref.current.boardGames, name, currentId);
+    if (known) return { boardGame: known, boardGames: ref.current.boardGames };
+    const boardGame: BoardGame = { id: newId(), name: name.trim() };
+    await repository.saveBoardGame(boardGame);
+    return { boardGame, boardGames: [...ref.current.boardGames, boardGame] };
+  };
+
   const api: DataApi = {
     snapshot,
     async startNight({ name, location, playerNames }) {
@@ -65,17 +78,25 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return night.id;
     },
     async addGame(nightId, gameName, scores) {
-      const s = ref.current;
-      let bg = s.boardGames.find((b) => same(b.name, gameName));
-      const boardGames = [...s.boardGames];
-      if (!bg) {
-        bg = { id: newId(), name: gameName.trim() } satisfies BoardGame;
-        boardGames.push(bg);
-        await repository.saveBoardGame(bg);
-      }
-      const game = { id: newId(), nightId, boardGameId: bg.id, playedAt: Date.now(), scores };
+      const { boardGame, boardGames } = await resolveBoardGame(gameName);
+      const game = { id: newId(), nightId, boardGameId: boardGame.id, playedAt: Date.now(), scores };
       await repository.saveGame(game);
+      const s = ref.current;
       commit({ ...s, boardGames, games: [...s.games, game] });
+    },
+    async updateGame(gameId, gameName, scores) {
+      const old = ref.current.games.find((g) => g.id === gameId);
+      if (!old) return;
+      const { boardGame, boardGames } = await resolveBoardGame(gameName, old.boardGameId);
+      const game = editGame(old, boardGame.id, scores);
+      await repository.saveGame(game);
+      const s = ref.current;
+      commit({ ...s, boardGames, games: s.games.map((g) => (g.id === gameId ? game : g)) });
+    },
+    async deleteGame(gameId) {
+      await repository.deleteGame(gameId);
+      const s = ref.current;
+      commit({ ...s, games: s.games.filter((g) => g.id !== gameId) });
     },
     async finishNight(nightId) {
       const s = ref.current;

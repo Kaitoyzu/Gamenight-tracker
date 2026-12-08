@@ -1,4 +1,4 @@
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { nightWinners } from '@/domain/scoring';
@@ -13,6 +13,7 @@ export default function SummaryPage() {
   const data = useNight(id);
   const { reopenNight } = useData();
   const navigate = useNavigate();
+  const from: Record<string, number> | undefined = useLocation().state?.from;
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
   const winners = nightWinners(ranked);
@@ -23,16 +24,16 @@ export default function SummaryPage() {
         <Trophy />
         <div>
           <small className="text-lg font-extrabold uppercase tracking-widest text-brown">Winner of the night</small>
-          <h1 className="my-1 text-7xl">{winners.map((w) => w.player.name).join(' & ')}</h1>
+          <h1 className="my-1 text-7xl">{games.length ? winners.map((w) => w.player.name).join(' & ') : 'No winner yet'}</h1>
           <div className="text-[26px] font-bold">{winners[0]?.points ?? 0} points · {games.length} games</div>
         </div>
         <div className="flex-1"><DachshundBar pct={100} lead /></div>
       </div>
       <Divider />
       <h2 className="mb-4 text-3xl font-bold">Final standings</h2>
-      <Leaderboard ranked={ranked} />
+      <Leaderboard ranked={ranked} from={from} />
       <h2 className="mb-4 mt-8 text-3xl font-bold">Games played</h2>
-      <div className="max-w-[900px]"><GameList games={games} players={players} names={names} /></div>
+      <div className="max-w-[900px]"><GameList games={games} players={players} names={names} fromSummary /></div>
       <div className="mt-8 flex items-center gap-4">
         <Link to="/" className="btn">Back home</Link>
         <Link to={`/night/${night.id}/edit`} className="btn btn-alt">Edit night</Link>

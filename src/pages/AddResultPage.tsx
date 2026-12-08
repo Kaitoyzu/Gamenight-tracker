@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { Divider } from '@/components/Divider';
@@ -11,11 +11,18 @@ export default function AddResultPage() {
   const data = useNight(id);
   const { snapshot, addGame } = useData();
   const navigate = useNavigate();
-  const [gameName, setGameName] = useState('');
+  // The game wheel passes its winner along in the navigation state.
+  const prefill = (useLocation().state as { gameName?: string } | null)?.gameName ?? '';
+  const [gameName, setGameName] = useState(prefill);
   const [scores, setScores] = useState<Record<string, string>>({});
   const gameRef = useRef<HTMLInputElement>(null);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
-  useEffect(() => gameRef.current?.focus(), []);
+  // With the game already filled in, start at the first score.
+  useEffect(() => {
+    const first = prefill ? inputs.current[0] : gameRef.current;
+    first?.focus();
+    first?.select();
+  }, []);
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names } = data;
   const picks = quickPicks(night.gamePoolIds, games);

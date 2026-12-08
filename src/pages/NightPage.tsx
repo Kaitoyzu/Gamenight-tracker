@@ -10,6 +10,7 @@ import { GameList } from '@/components/GameList';
 import { NowPlayingStrip } from '@/components/NowPlayingStrip';
 import { GamePoolEditor } from '@/components/GamePoolEditor';
 import { GameWheelDialog } from '@/components/GameWheelDialog';
+import { TeamWheelDialog } from '@/components/TeamWheelDialog';
 import { poolStatus, remainingGames, suggestedNames } from '@/domain/pool';
 import { formatDate } from '@/lib/format';
 
@@ -20,6 +21,7 @@ export default function NightPage() {
   const { snapshot, finishNight, addToPool, removeFromPool } = useData();
   const navigate = useNavigate();
   const [spinning, setSpinning] = useState(false);
+  const [makingTeams, setMakingTeams] = useState(false);
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
   const last = games[games.length - 1];
@@ -35,6 +37,7 @@ export default function NightPage() {
           <h1 className="text-6xl">{night.name || 'Game night'}</h1>
           <p className="mt-1.5 text-xl">{formatDate(night.date)}{night.location ? ` · ${night.location}` : ''}</p>
         </div>
+        <button className="btn btn-alt" onClick={() => setMakingTeams(true)}>Make teams</button>
         <button className="btn btn-alt" disabled={!games.length} onClick={async () => { await finishNight(night.id); navigate(`/night/${night.id}/summary`); }}>
           Finish night
         </button>
@@ -83,6 +86,7 @@ export default function NightPage() {
         </div>
       </div>
       <NowPlayingStrip />
+      {makingTeams && <TeamWheelDialog players={players} onClose={() => setMakingTeams(false)} />}
       {spinning && !night.endedAt && (
         <GameWheelDialog
           games={open.map((boardGameId) => ({ key: boardGameId, label: names[boardGameId] ?? 'Game' }))}

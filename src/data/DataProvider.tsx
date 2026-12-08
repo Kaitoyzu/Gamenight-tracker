@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { emptySnapshot, type BoardGame, type Night, type Player, type Snapshot } from '@/domain/types';
-import { repository } from '@/storage';
+import { repository, sync, type SyncState } from '@/storage';
 import { newId } from '@/lib/id';
 import { LoadingState } from '@/components/LoadingState';
+import { LoadErrorState, SyncBanner } from '@/components/SyncStatus';
 
 interface DataApi {
   snapshot: Snapshot;
@@ -18,12 +19,20 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 export function DataProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<Snapshot>(emptySnapshot);
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [syncState, setSyncState] = useState<SyncState | null>(() => sync?.getState() ?? null);
   const ref = useRef(snapshot);
   const commit = (s: Snapshot) => { ref.current = s; setSnapshot(s); };
 
-  useEffect(() => {
-    repository.load().then((s) => { commit(s); setReady(true); });
-  }, []);
+  const load = () => {
+    setLoadError(null);
+    repository.load().then(
+      (s) => { commit(s); setReady(true); },
+      (e: unknown) => setLoadError(e instanceof Error ? e.message : 'Loading failed'),
+    );
+  };
+  useEffect(load, []);
+  useEffect(() => sync?.subscribe(setSyncState), []);
 
   const api: DataApi = {
     snapshot,
@@ -66,10 +75,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
       await repository.saveNight(done);
       commit({ ...s, nights: s.nights.map((x) => (x.id === nightId ? done : x)) });
     },
-    exportJson: () => repository.exportJson(),
+    // If the server is unreachable, export what is on screen (includes unsaved changes).
+    exportJson: () => repository.exportJson().catch(() => JSON.stringify(ref.current, null, 2)),
   };
 
-  return <Ctx.Provider value={api}>{ready ? children : <LoadingState />}</Ctx.Provider>;
+  const retrySync = () => void sync?.retryNow();
+  return (
+    <Ctx.Provider value={api}>
+      {ready ? children : loadError ? <LoadErrorState message={loadError} onRetry={load} /> : <LoadingState />}
+      {syncState && <SyncBanner state={syncState} onRetry={retrySync} />}
+    </Ctx.Provider>
+  );
 }
 
 export function useData(): DataApi {

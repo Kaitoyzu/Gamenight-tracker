@@ -1,5 +1,5 @@
 // Domain model. Normalized on purpose so it maps 1:1 to Postgres tables later
-// (see docs/postgres-schema.sql). No React or browser APIs in src/domain.
+// (see server/migrations/). No React or browser APIs in src/domain.
 
 export interface Player {
   id: string;

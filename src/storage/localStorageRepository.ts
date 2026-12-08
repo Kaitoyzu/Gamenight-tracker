@@ -1,7 +1,8 @@
 import { emptySnapshot, type Snapshot } from '@/domain/types';
 import type { Repository } from './repository';
 
-const KEY = 'long-boi-lounge:v1';
+export const LOCAL_STORAGE_KEY = 'long-boi-lounge:v1';
+const KEY = LOCAL_STORAGE_KEY;
 const VERSION = 1; // bump + migrate in read() when the stored shape changes
 
 export class LocalStorageRepository implements Repository {

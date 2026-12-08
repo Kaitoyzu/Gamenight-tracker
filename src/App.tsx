@@ -3,6 +3,7 @@ import { Header } from './components/Header';
 import HomePage from './pages/HomePage';
 import NewNightPage from './pages/NewNightPage';
 import NightPage from './pages/NightPage';
+import EditNightPage from './pages/EditNightPage';
 import AddResultPage from './pages/AddResultPage';
 import SummaryPage from './pages/SummaryPage';
 
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/new" element={<NewNightPage />} />
           <Route path="/night/:id" element={<NightPage />} />
+          <Route path="/night/:id/edit" element={<EditNightPage />} />
           <Route path="/night/:id/add" element={<AddResultPage />} />
           <Route path="/night/:id/summary" element={<SummaryPage />} />
           {/* later: <Route path="/profile/:playerId" element={<ProfilePage />} /> */}

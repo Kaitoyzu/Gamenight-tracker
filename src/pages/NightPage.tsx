@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Leaderboard } from '@/components/Leaderboard';
 import { GameList } from '@/components/GameList';
 import { NowPlayingStrip } from '@/components/NowPlayingStrip';
+import { DeleteNightButton } from '@/components/DeleteNightButton';
 import { formatDate } from '@/lib/format';
 
 /** Night in progress. Doubles as the table display: big, readable from a few meters away. */
@@ -51,6 +52,10 @@ export default function NightPage() {
         </div>
       </div>
       <NowPlayingStrip />
+      <div className="mt-10 flex items-center gap-3">
+        <Link to={`/night/${night.id}/edit`} className="btn btn-alt btn-sm">Edit night</Link>
+        <DeleteNightButton nightId={night.id} redirectTo="/" className="btn btn-danger-alt btn-sm" />
+      </div>
     </>
   );
 }

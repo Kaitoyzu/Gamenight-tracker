@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { Divider } from '@/components/Divider';
+import { quickPicks, sameName, suggestedNames } from '@/domain/pool';
 
 /** Mouse + keyboard scoring: number fields, Tab/Enter to move on, big +/- buttons. */
 export default function AddResultPage() {
@@ -16,7 +17,8 @@ export default function AddResultPage() {
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   useEffect(() => gameRef.current?.focus(), []);
   if (!data) return <Navigate to="/" replace />;
-  const { night, players } = data;
+  const { night, players, games, names } = data;
+  const picks = quickPicks(night.gamePoolIds, games);
 
   const num = (pid: string) => parseInt(scores[pid] ?? '0', 10) || 0;
   const step = (pid: string, d: number) => setScores((s) => ({ ...s, [pid]: String(num(pid) + d) }));
@@ -38,7 +40,29 @@ export default function AddResultPage() {
         value={gameName} onChange={(e) => setGameName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); focusInput(0); } }}
       />
-      <datalist id="games">{snapshot.boardGames.map((b) => <option key={b.id} value={b.name} />)}</datalist>
+      <datalist id="games">
+        {suggestedNames(night.gamePoolIds, snapshot.boardGames, games).map((n) => <option key={n} value={n} />)}
+      </datalist>
+      {picks.length > 0 && (
+        <div className="mt-4">
+          <span className="label">From tonight’s pool</span>
+          <div className="flex flex-wrap gap-2.5">
+            {picks.map(({ boardGameId, played }) => {
+              const name = names[boardGameId] ?? 'Game';
+              const selected = sameName(name, gameName);
+              return (
+                <button
+                  key={boardGameId} type="button" aria-pressed={selected}
+                  className={`cursor-pointer rounded-full border-[3px] px-[18px] py-2 text-xl font-bold ${selected ? 'border-ink bg-brown text-white' : played ? 'border-dashed border-ink hover:bg-tint' : 'border-ink hover:bg-tint'}`}
+                  onClick={() => { setGameName(name); focusInput(0); }}
+                >
+                  {name}{played && <span className="font-normal"> · ✓ played</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       <div className="mt-6">
         {players.map((p, i) => (
           <div key={p.id} className="grid grid-cols-[260px_auto] items-center gap-5 border-b-2 border-tint py-3">

@@ -51,11 +51,12 @@ export async function migrate(pool: pg.Pool, log: (m: string) => void = console.
 const ms = (d: Date | null): number | undefined => (d ? d.getTime() : undefined);
 
 export async function loadSnapshot(db: Q): Promise<Snapshot> {
-  const [players, boardGames, nights, nightPlayers, games, scores] = await Promise.all([
+  const [players, boardGames, nights, nightPlayers, nightGames, games, scores] = await Promise.all([
     db.query('select id, name, avatar_url from players order by seq'),
     db.query('select id, name from board_games order by seq'),
     db.query('select id, name, location, started_at, ended_at from nights order by seq'),
     db.query('select night_id, player_id from night_players order by night_id, position'),
+    db.query('select night_id, board_game_id from night_games order by night_id, position'),
     db.query('select id, night_id, board_game_id, played_at from games_played order by seq'),
     db.query('select game_id, player_id, points from game_scores'),
   ]);
@@ -64,6 +65,12 @@ export async function loadSnapshot(db: Q): Promise<Snapshot> {
     const l = playersByNight.get(r.night_id) ?? [];
     l.push(r.player_id);
     playersByNight.set(r.night_id, l);
+  }
+  const poolByNight = new Map<string, string[]>();
+  for (const r of nightGames.rows) {
+    const l = poolByNight.get(r.night_id) ?? [];
+    l.push(r.board_game_id);
+    poolByNight.set(r.night_id, l);
   }
   const scoresByGame = new Map<string, Record<string, number>>();
   for (const r of scores.rows) {
@@ -83,6 +90,7 @@ export async function loadSnapshot(db: Q): Promise<Snapshot> {
         date: r.started_at.getTime(),
         ...(endedAt !== undefined && { endedAt }),
         playerIds: playersByNight.get(r.id) ?? [],
+        gamePoolIds: poolByNight.get(r.id) ?? [],
       };
     }),
     games: games.rows.map((r): GamePlayed => ({
@@ -122,6 +130,14 @@ async function upsertNight(c: pg.PoolClient, n: Night) {
       `insert into night_players (night_id, player_id, position)
        select $1, pid, ord - 1 from unnest($2::text[]) with ordinality as t(pid, ord)`,
       [n.id, n.playerIds],
+    );
+  }
+  await c.query('delete from night_games where night_id = $1', [n.id]);
+  if (n.gamePoolIds.length) {
+    await c.query(
+      `insert into night_games (night_id, board_game_id, position)
+       select $1, gid, ord - 1 from unnest($2::text[]) with ordinality as t(gid, ord)`,
+      [n.id, n.gamePoolIds],
     );
   }
 }

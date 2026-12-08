@@ -22,7 +22,7 @@ The design targets wide landscape screens only.
 2. CORE CONCEPTS AND DATA MODEL
 -------------------------------
 - Player: name, avatar (guests can be added by just typing a name)
-- Night: date, players, optional name/location
+- Night: date, players, optional name/location, optional game pool (candidate games)
 - Game played: which board game, which night, points per player
 - Board game: name (v1 has no scoring types; placement and win/lose may follow later)
 

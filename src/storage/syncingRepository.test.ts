@@ -35,7 +35,7 @@ class FakeRemote implements Repository {
 }
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
-const night = (id: string, endedAt?: number) => ({ id, name: '', location: '', date: 1, playerIds: ['p1'], ...(endedAt && { endedAt }) });
+const night = (id: string, endedAt?: number) => ({ id, name: '', location: '', date: 1, playerIds: ['p1'], gamePoolIds: [] as string[], ...(endedAt && { endedAt }) });
 
 function setup() {
   const remote = new FakeRemote();
@@ -95,6 +95,28 @@ describe('SyncingRepository', () => {
     await repo.retryNow();
     expect(remote.calls).toEqual(['player:p1', 'night:n1', 'game:g1']);
     expect(remote.snap.nights[0].endedAt).toBe(5);
+  });
+
+  it('sends a board game before an already queued night whose pool now references it', async () => {
+    const { remote, repo } = setup();
+    remote.offline = true;
+    await repo.saveNight(night('n1'));
+    await tick();
+    await repo.saveBoardGame({ id: 'b1', name: 'Catan' });
+    await repo.saveNight({ ...night('n1'), gamePoolIds: ['b1'] });
+    await tick();
+    remote.offline = false;
+    await repo.retryNow();
+    expect(remote.calls).toEqual(['boardGame:b1', 'night:n1']);
+    expect(repo.getState().pending).toBe(0);
+  });
+
+  it('gives nights queued by an earlier version an empty game pool', async () => {
+    const { remote, store, make } = setup();
+    const { gamePoolIds: _, ...old } = night('n1');
+    store.setItem('long-boi-lounge:outbox', JSON.stringify([{ kind: 'nights', item: old }]));
+    await make().load();
+    expect(remote.snap.nights[0].gamePoolIds).toEqual([]);
   });
 
   it('does not drop a change the server rejects', async () => {

@@ -7,17 +7,21 @@ import { EmptyState } from '@/components/EmptyState';
 import { Leaderboard } from '@/components/Leaderboard';
 import { GameList } from '@/components/GameList';
 import { NowPlayingStrip } from '@/components/NowPlayingStrip';
+import { GamePoolEditor } from '@/components/GamePoolEditor';
+import { poolStatus, remainingGames, suggestedNames } from '@/domain/pool';
 import { formatDate } from '@/lib/format';
 
 /** Night in progress. Doubles as the table display: big, readable from a few meters away. */
 export default function NightPage() {
   const { id } = useParams();
   const data = useNight(id);
-  const { finishNight } = useData();
+  const { snapshot, finishNight, addToPool, removeFromPool } = useData();
   const navigate = useNavigate();
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
   const last = games[games.length - 1];
+  const pool = poolStatus(night.gamePoolIds, games);
+  const left = remainingGames(night.gamePoolIds, games).length;
 
   return (
     <>
@@ -38,7 +42,7 @@ export default function NightPage() {
           <h2 className="mb-4 text-3xl font-bold">Games tonight</h2>
           <GameList games={games} players={players} names={names} />
         </div>
-        <div>
+        <div className="space-y-8">
           {last && (
             <div className="rounded-2xl border-[3px] border-brown bg-tint px-6 py-[18px]">
               <small className="text-[15px] font-bold uppercase tracking-widest text-brown">Latest game</small>
@@ -46,6 +50,21 @@ export default function NightPage() {
               {rankPlayers(players, [last]).map((r, i) => (
                 <div key={r.player.id}>{i + 1}. {r.player.name} — <b>{r.points}</b></div>
               ))}
+            </div>
+          )}
+          {(!night.endedAt || pool.length > 0) && (
+            <div>
+              <h2 className="mb-1 text-3xl font-bold">Game pool</h2>
+              <p className="mb-4 text-xl">
+                {pool.length ? `${left} of ${pool.length} still to play` : 'No games in the pool yet.'}
+              </p>
+              <GamePoolEditor
+                entries={pool.map((e) => ({ key: e.boardGameId, name: names[e.boardGameId] ?? 'Game', played: e.played }))}
+                suggestions={suggestedNames([], snapshot.boardGames.filter((b) => !night.gamePoolIds.includes(b.id)), [])}
+                onAdd={(name) => void addToPool(night.id, name)}
+                onRemove={(boardGameId) => void removeFromPool(night.id, boardGameId)}
+                readOnly={!!night.endedAt}
+              />
             </div>
           )}
         </div>

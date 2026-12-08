@@ -1,12 +1,12 @@
-import type { BoardGame, GamePlayed, Night, Player, Snapshot } from '@/domain/types';
+import { withNightDefaults, type BoardGame, type GamePlayed, type Night, type Player, type Snapshot } from '@/domain/types';
 import type { Repository } from './repository';
 
 /**
  * Online-first repository with a write outbox (docs/adr/0001-persistent-storage.md).
  *
  * Saves resolve as soon as the change is queued in local storage, so a dropped Wi-Fi never loses a
- * score. The queue is sent to the remote repository in order (players and board games before the
- * nights and games that reference them) and retried with backoff. Loading needs the remote; pending
+ * score. The queue is sent to the remote repository in order, with players and board games always
+ * ahead of the nights and games that may reference them, and retried with backoff. Loading needs the remote; pending
  * changes are laid over the loaded snapshot so the screen always shows them.
  */
 
@@ -112,7 +112,11 @@ export class SyncingRepository implements Repository {
     // position preserves the order records were created in, which the foreign keys rely on.
     const i = this.queue.findIndex((q) => q.kind === op.kind && q.item.id === op.item.id);
     if (i >= 0) this.queue[i] = op;
-    else this.queue.push(op);
+    else if (op.kind === 'players' || op.kind === 'boardGames') {
+      // These reference nothing, and an already queued night may now point at them (game pool).
+      const j = this.queue.findIndex((q) => q.kind === 'nights' || q.kind === 'games');
+      this.queue.splice(j < 0 ? this.queue.length : j, 0, op);
+    } else this.queue.push(op);
     this.writeQueue();
     this.set({});
     void this.flush();
@@ -141,7 +145,9 @@ export class SyncingRepository implements Repository {
         return;
       }
       // Only drop the op if it was not replaced by a newer version while it was in flight.
-      if (this.queue[0] === op) this.queue.shift();
+      // It may no longer be first: records it does not depend on can be queued ahead of it.
+      const sent = this.queue.indexOf(op);
+      if (sent >= 0) this.queue.splice(sent, 1);
       this.writeQueue();
       this.attempt = 0;
       this.set({ error: null, retrying: false });
@@ -186,7 +192,9 @@ export class SyncingRepository implements Repository {
   private readQueue(): Op[] {
     try {
       const q = JSON.parse(this.store.getItem(this.key) ?? '[]');
-      return Array.isArray(q) ? q : [];
+      if (!Array.isArray(q)) return [];
+      // Nights queued by an earlier version have no game pool yet.
+      return (q as Op[]).map((op) => (op.kind === 'nights' ? { ...op, item: withNightDefaults(op.item) } : op));
     } catch {
       return [];
     }

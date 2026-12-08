@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { emptySnapshot, type BoardGame, type Night, type Player, type Snapshot } from '@/domain/types';
+import { emptySnapshot, type Night, type Player, type Snapshot } from '@/domain/types';
+import { resolveBoardGames, sameName } from '@/domain/pool';
 import { repository, sync, type SyncState } from '@/storage';
 import { newId } from '@/lib/id';
 import { LoadingState } from '@/components/LoadingState';
@@ -7,14 +8,15 @@ import { LoadErrorState, SyncBanner } from '@/components/SyncStatus';
 
 interface DataApi {
   snapshot: Snapshot;
-  startNight(input: { name: string; location: string; playerNames: string[] }): Promise<string>;
+  startNight(input: { name: string; location: string; playerNames: string[]; poolNames: string[] }): Promise<string>;
+  addToPool(nightId: string, gameName: string): Promise<void>;
+  removeFromPool(nightId: string, boardGameId: string): Promise<void>;
   addGame(nightId: string, gameName: string, scores: Record<string, number>): Promise<void>;
   finishNight(nightId: string): Promise<void>;
   exportJson(): Promise<string>;
 }
 
 const Ctx = createContext<DataApi | null>(null);
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<Snapshot>(emptySnapshot);
@@ -34,14 +36,25 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(load, []);
   useEffect(() => sync?.subscribe(setSyncState), []);
 
+  /** Pool edits apply to running nights only. State is updated first so quick clicks build on each other. */
+  const setPool = async (nightId: string, change: (ids: string[]) => string[], created: Snapshot['boardGames'] = []) => {
+    const s = ref.current;
+    const n = s.nights.find((x) => x.id === nightId);
+    if (!n || n.endedAt) return;
+    const next = { ...n, gamePoolIds: change(n.gamePoolIds) };
+    commit({ ...s, boardGames: [...s.boardGames, ...created], nights: s.nights.map((x) => (x.id === nightId ? next : x)) });
+    for (const bg of created) await repository.saveBoardGame(bg);
+    await repository.saveNight(next);
+  };
+
   const api: DataApi = {
     snapshot,
-    async startNight({ name, location, playerNames }) {
+    async startNight({ name, location, playerNames, poolNames }) {
       const s = ref.current;
       const players = [...s.players];
       const playerIds: string[] = [];
       for (const n of playerNames) {
-        let p = players.find((x) => same(x.name, n));
+        let p = players.find((x) => sameName(x.name, n));
         if (!p) {
           p = { id: newId(), name: n.trim() } satisfies Player;
           players.push(p);
@@ -49,24 +62,27 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
         playerIds.push(p.id);
       }
-      const night: Night = { id: newId(), name: name.trim(), location: location.trim(), date: Date.now(), playerIds };
+      const { ids: gamePoolIds, created } = resolveBoardGames(s.boardGames, poolNames, newId);
+      for (const bg of created) await repository.saveBoardGame(bg);
+      const night: Night = { id: newId(), name: name.trim(), location: location.trim(), date: Date.now(), playerIds, gamePoolIds };
       await repository.saveNight(night);
-      commit({ ...s, players, nights: [...s.nights, night] });
+      commit({ ...s, players, boardGames: [...s.boardGames, ...created], nights: [...s.nights, night] });
       return night.id;
     },
     async addGame(nightId, gameName, scores) {
       const s = ref.current;
-      let bg = s.boardGames.find((b) => same(b.name, gameName));
-      const boardGames = [...s.boardGames];
-      if (!bg) {
-        bg = { id: newId(), name: gameName.trim() } satisfies BoardGame;
-        boardGames.push(bg);
-        await repository.saveBoardGame(bg);
-      }
-      const game = { id: newId(), nightId, boardGameId: bg.id, playedAt: Date.now(), scores };
+      const { ids: [boardGameId], created } = resolveBoardGames(s.boardGames, [gameName], newId);
+      for (const bg of created) await repository.saveBoardGame(bg);
+      const game = { id: newId(), nightId, boardGameId, playedAt: Date.now(), scores };
       await repository.saveGame(game);
-      commit({ ...s, boardGames, games: [...s.games, game] });
+      commit({ ...s, boardGames: [...s.boardGames, ...created], games: [...s.games, game] });
     },
+    async addToPool(nightId, gameName) {
+      const { ids: [boardGameId], created } = resolveBoardGames(ref.current.boardGames, [gameName], newId);
+      if (!boardGameId) return;
+      await setPool(nightId, (ids) => (ids.includes(boardGameId) ? ids : [...ids, boardGameId]), created);
+    },
+    removeFromPool: (nightId, boardGameId) => setPool(nightId, (ids) => ids.filter((x) => x !== boardGameId)),
     async finishNight(nightId) {
       const s = ref.current;
       const n = s.nights.find((x) => x.id === nightId);

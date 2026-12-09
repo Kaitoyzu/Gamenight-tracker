@@ -1,10 +1,18 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { emptySnapshot, type Night, type Player, type Snapshot } from '@/domain/types';
 import { resolveBoardGames, sameName } from '@/domain/pool';
+import { applyPlayerChange, reopen, runningNight } from '@/domain/nightEdit';
 import { repository, sync, type SyncState } from '@/storage';
 import { newId } from '@/lib/id';
 import { LoadingState } from '@/components/LoadingState';
 import { LoadErrorState, SyncBanner } from '@/components/SyncStatus';
+
+export interface NightInput {
+  name: string;
+  location: string;
+  date: number;
+  playerNames: string[];
+}
 
 interface DataApi {
   snapshot: Snapshot;
@@ -13,6 +21,11 @@ interface DataApi {
   removeFromPool(nightId: string, boardGameId: string): Promise<void>;
   addGame(nightId: string, gameName: string, scores: Record<string, number>): Promise<void>;
   finishNight(nightId: string): Promise<void>;
+  /** Saves edited night details. Removed players lose their scores, added players get 0 in existing games. */
+  updateNight(nightId: string, input: NightInput): Promise<void>;
+  reopenNight(nightId: string): Promise<void>;
+  /** Removes the night and its games. Players and board games are kept. */
+  deleteNight(nightId: string): Promise<void>;
   exportJson(): Promise<string>;
 }
 
@@ -47,21 +60,29 @@ export function DataProvider({ children }: { children: ReactNode }) {
     await repository.saveNight(next);
   };
 
+  /** Maps names to known players (case-insensitive), creating new players for unknown names. */
+  const resolvePlayers = async (names: string[]) => {
+    const players = [...ref.current.players];
+    const playerIds: string[] = [];
+    for (const n of names) {
+      let p = players.find((x) => sameName(x.name, n));
+      if (!p) {
+        p = { id: newId(), name: n.trim() } satisfies Player;
+        players.push(p);
+        await repository.savePlayer(p);
+      }
+      if (!playerIds.includes(p.id)) playerIds.push(p.id);
+    }
+    return { players, playerIds };
+  };
+
   const api: DataApi = {
     snapshot,
     async startNight({ name, location, playerNames, poolNames }) {
+      // The screens block this already; this keeps the rule even if one of them does not.
+      if (runningNight(ref.current.nights)) throw new Error('There is still a night in progress');
+      const { players, playerIds } = await resolvePlayers(playerNames);
       const s = ref.current;
-      const players = [...s.players];
-      const playerIds: string[] = [];
-      for (const n of playerNames) {
-        let p = players.find((x) => sameName(x.name, n));
-        if (!p) {
-          p = { id: newId(), name: n.trim() } satisfies Player;
-          players.push(p);
-          await repository.savePlayer(p);
-        }
-        playerIds.push(p.id);
-      }
       const { ids: gamePoolIds, created } = resolveBoardGames(s.boardGames, poolNames, newId);
       for (const bg of created) await repository.saveBoardGame(bg);
       const night: Night = { id: newId(), name: name.trim(), location: location.trim(), date: Date.now(), playerIds, gamePoolIds };
@@ -90,6 +111,37 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const done = { ...n, endedAt: Date.now() };
       await repository.saveNight(done);
       commit({ ...s, nights: s.nights.map((x) => (x.id === nightId ? done : x)) });
+    },
+    async updateNight(nightId, { name, location, date, playerNames }) {
+      const n = ref.current.nights.find((x) => x.id === nightId);
+      if (!n) return;
+      const { players, playerIds } = await resolvePlayers(playerNames);
+      const s = ref.current;
+      const night: Night = { ...n, name: name.trim(), location: location.trim(), date, playerIds };
+      const changed = applyPlayerChange(s.games.filter((g) => g.nightId === nightId), n.playerIds, playerIds);
+      await repository.saveNight(night);
+      for (const g of changed) await repository.saveGame(g);
+      const byId = new Map(changed.map((g) => [g.id, g]));
+      commit({
+        ...s,
+        players,
+        nights: s.nights.map((x) => (x.id === nightId ? night : x)),
+        games: s.games.map((g) => byId.get(g.id) ?? g),
+      });
+    },
+    async reopenNight(nightId) {
+      const s = ref.current;
+      const n = s.nights.find((x) => x.id === nightId);
+      if (!n?.endedAt) return;
+      if (runningNight(s.nights, nightId)) throw new Error('There is still a night in progress');
+      const open = reopen(n);
+      await repository.saveNight(open);
+      commit({ ...s, nights: s.nights.map((x) => (x.id === nightId ? open : x)) });
+    },
+    async deleteNight(nightId) {
+      await repository.deleteNight(nightId);
+      const s = ref.current;
+      commit({ ...s, nights: s.nights.filter((x) => x.id !== nightId), games: s.games.filter((g) => g.nightId !== nightId) });
     },
     // If the server is unreachable, export what is on screen (includes unsaved changes).
     exportJson: () => repository.exportJson().catch(() => JSON.stringify(ref.current, null, 2)),

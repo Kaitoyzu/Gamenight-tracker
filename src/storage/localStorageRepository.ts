@@ -45,7 +45,7 @@ export class LocalStorageRepository implements Repository {
   async deleteNight(id: string) {
     const s = this.read();
     s.nights = s.nights.filter((n) => n.id !== id);
-    s.games = s.games.filter((g) => g.nightId !== id);
+    s.games = s.games.filter((g) => g.nightId !== id); // mirrors `on delete cascade` in Postgres
     this.write();
   }
   async deleteGame(id: string) {

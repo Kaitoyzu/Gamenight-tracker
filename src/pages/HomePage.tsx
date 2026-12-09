@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { EmptyState } from '@/components/EmptyState';
+import { EditNightLink } from '@/components/EditNightLink';
 import { formatDate } from '@/lib/format';
 import { downloadText } from '@/lib/download';
 import { nightWinners, rankPlayers } from '@/domain/scoring';
@@ -40,15 +41,18 @@ export default function HomePage() {
           nights.map((n) => {
             const games = snapshot.games.filter((g) => g.nightId === n.id).length;
             return (
-              <Link key={n.id} to={n.endedAt ? `/night/${n.id}/summary` : `/night/${n.id}`} className="card">
-                <div className="flex-1">
-                  <h3 className="text-2xl font-bold">{n.name || 'Game night'}</h3>
-                  <small className="text-[17px]">
-                    {formatDate(n.date)}{n.location ? ` · ${n.location}` : ''} · {n.playerIds.length} players · {games} games
-                  </small>
-                </div>
-                <span className="tag">{n.endedAt ? `Winner: ${winnerOf(n.id)}` : 'In progress'}</span>
-              </Link>
+              <div key={n.id} className="card group cursor-default">
+                <Link to={n.endedAt ? `/night/${n.id}/summary` : `/night/${n.id}`} className="flex flex-1 items-center gap-5">
+                  <div className="flex-1">
+                    <h3 className="text-2xl font-bold group-hover:underline">{n.name || 'Game night'}</h3>
+                    <small className="text-[17px]">
+                      {formatDate(n.date)}{n.location ? ` · ${n.location}` : ''} · {n.playerIds.length} players · {games} games
+                    </small>
+                  </div>
+                  <span className="tag">{n.endedAt ? `Winner: ${winnerOf(n.id)}` : 'In progress'}</span>
+                </Link>
+                <EditNightLink nightId={n.id} nightName={n.name} />
+              </div>
             );
           })
         )}

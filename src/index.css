@@ -21,6 +21,10 @@
 @layer components {
   .btn { @apply inline-block cursor-pointer rounded-2xl border-[3px] border-ink bg-brown px-7 py-4 text-center text-[22px] font-bold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40; }
   .btn-alt { @apply bg-white text-ink hover:bg-tint; }
+  /* Destructive actions: no extra color, they are told apart by black weight. */
+  .btn-danger { @apply bg-ink text-white hover:bg-white hover:text-ink; }
+  .btn-danger-alt { @apply bg-white font-extrabold text-ink hover:bg-ink hover:text-white; }
+  .btn-sm { @apply rounded-xl px-4 py-2 text-base; }
   .field { @apply w-full rounded-xl border-[3px] border-ink bg-white px-4 py-3.5 text-[22px] outline-none focus:ring-4 focus:ring-tint-strong; }
   .card { @apply mb-3.5 flex cursor-pointer items-center gap-5 rounded-2xl border-[3px] border-ink bg-white px-6 py-5 hover:bg-tint; }
   .tag { @apply rounded-full border-2 border-brown px-3 py-0.5 text-[15px] font-bold text-brown; }

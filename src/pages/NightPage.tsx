@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Leaderboard } from '@/components/Leaderboard';
 import { GameList } from '@/components/GameList';
 import { NowPlayingStrip } from '@/components/NowPlayingStrip';
+import { EditNightLink } from '@/components/EditNightLink';
 import { GamePoolEditor } from '@/components/GamePoolEditor';
 import { GameWheelDialog } from '@/components/GameWheelDialog';
 import { knownPoolIds, poolStatus, remainingGames, suggestedNames } from '@/domain/pool';
@@ -37,6 +38,7 @@ export default function NightPage() {
           <h1 className="text-6xl">{night.name || 'Game night'}</h1>
           <p className="mt-1.5 text-xl">{formatDate(night.date)}{night.location ? ` · ${night.location}` : ''}</p>
         </div>
+        <EditNightLink nightId={night.id} nightName={night.name} className="size-10" />
         <button className="btn btn-alt" disabled={!games.length} onClick={async () => { await finishNight(night.id); navigate(`/night/${night.id}/summary`); }}>
           Finish night
         </button>

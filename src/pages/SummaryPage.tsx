@@ -5,12 +5,13 @@ import { Divider } from '@/components/Divider';
 import { DachshundBar, Trophy } from '@/components/art/Dachshund';
 import { Leaderboard } from '@/components/Leaderboard';
 import { GameList } from '@/components/GameList';
+import { EditNightLink } from '@/components/EditNightLink';
 
 export default function SummaryPage() {
   const { id } = useParams();
   const data = useNight(id);
   if (!data) return <Navigate to="/" replace />;
-  const { players, games, names, ranked } = data;
+  const { night, players, games, names, ranked } = data;
   const winners = nightWinners(ranked);
 
   return (
@@ -29,7 +30,10 @@ export default function SummaryPage() {
       <Leaderboard ranked={ranked} />
       <h2 className="mb-4 mt-8 text-3xl font-bold">Games played</h2>
       <div className="max-w-[900px]"><GameList games={games} players={players} names={names} /></div>
-      <div className="mt-8"><Link to="/" className="btn">Back home</Link></div>
+      <div className="mt-8 flex items-center gap-4">
+        <Link to="/" className="btn">Back home</Link>
+        <EditNightLink nightId={night.id} nightName={night.name} className="size-9" />
+      </div>
     </>
   );
 }

@@ -2,15 +2,16 @@ import { ApiRepository } from './apiRepository';
 import { importLegacyData } from './legacyImport';
 import { LOCAL_STORAGE_KEY, LocalStorageRepository } from './localStorageRepository';
 import type { Repository } from './repository';
-import { SyncingRepository, type SyncState } from './syncingRepository';
+import { SyncingRepository, type RejectedChange, type SyncState } from './syncingRepository';
 
-export type { SyncState };
+export type { RejectedChange, SyncState };
 
 /** Sync status source for the UI; null when storage is local-only. */
 export interface SyncStatus {
   getState(): SyncState;
   subscribe(fn: (s: SyncState) => void): () => void;
   retryNow(): Promise<void>;
+  discardRejected(key: string): void;
 }
 
 function create(): { repository: Repository; sync: SyncStatus | null } {

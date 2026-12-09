@@ -14,6 +14,15 @@ export function poolStatus(poolIds: string[], games: GamePlayed[]): PoolEntry[] 
   return poolIds.map((boardGameId) => ({ boardGameId, played: played.has(boardGameId) }));
 }
 
+/**
+ * Pool entries whose board game is known. A pool can point at a game that is missing, e.g. after
+ * old data was imported or a rejected save was discarded; such entries cannot be picked or played.
+ */
+export function knownPoolIds(poolIds: string[], boardGames: BoardGame[]): string[] {
+  const known = new Set(boardGames.map((b) => b.id));
+  return poolIds.filter((id) => known.has(id));
+}
+
 /** Pool games not played yet. */
 export function remainingGames(poolIds: string[], games: GamePlayed[]): string[] {
   return poolStatus(poolIds, games).filter((e) => !e.played).map((e) => e.boardGameId);

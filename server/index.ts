@@ -5,7 +5,7 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import * as db from './db';
-import { parseBoardGame, parseGame, parseNight, parsePlayer, parseSnapshot, ValidationError } from './validate';
+import { parseBoardGame, parseGame, parseId, parseNight, parsePlayer, parseSnapshot, ValidationError } from './validate';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const STATIC_DIR = process.env.STATIC_DIR ? resolve(process.env.STATIC_DIR) : null;
@@ -63,6 +63,12 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
     await (save as (p: typeof pool, x: typeof item) => Promise<void>)(pool, item);
     return send(res, 204);
   }
+  const del = /^\/api\/(nights|games)\/([^/]+)$/.exec(path);
+  if (del && method === 'DELETE') {
+    const id = parseId(decodeURIComponent(del[2]));
+    await (del[1] === 'nights' ? db.deleteNight : db.deleteGame)(pool, id);
+    return send(res, 204);
+  }
   throw new HttpError(404, 'not found');
 }
 
@@ -91,6 +97,8 @@ const server = createServer(async (req, res) => {
     else await serveStatic(res, path);
   } catch (e) {
     if (e instanceof HttpError) return send(res, e.status, { error: e.message });
+    // decodeURIComponent on a malformed path such as /%E0%A4%A
+    if (e instanceof URIError) return send(res, 404, { error: 'not found' });
     if (e instanceof ValidationError) return send(res, 422, { error: e.message });
     const code = (e as { code?: string }).code;
     // Foreign key violation: referenced player/night/board game does not exist.

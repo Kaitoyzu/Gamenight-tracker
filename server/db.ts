@@ -164,6 +164,11 @@ export const saveBoardGame = (pool: pg.Pool, g: BoardGame) => upsertBoardGame(po
 export const saveNight = (pool: pg.Pool, n: Night) => tx(pool, (c) => upsertNight(c, n));
 export const saveGame = (pool: pg.Pool, g: GamePlayed) => tx(pool, (c) => upsertGame(c, g));
 
+// Deletes are idempotent too: deleting something that is already gone is not an error.
+// The foreign keys cascade: a night takes its players list and games with it, a game its scores.
+export const deleteNight = (pool: pg.Pool, id: string) => pool.query('delete from nights where id = $1', [id]).then(() => {});
+export const deleteGame = (pool: pg.Pool, id: string) => pool.query('delete from games_played where id = $1', [id]).then(() => {});
+
 /** Upserts a whole snapshot in one transaction: all or nothing. */
 export function importSnapshot(pool: pg.Pool, s: Snapshot) {
   return tx(pool, async (c) => {

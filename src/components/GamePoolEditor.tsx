@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MAX_TEXT_LENGTH } from '@/domain/limits';
 
 interface Props {
   entries: { key: string; name: string; played?: boolean }[];
@@ -18,7 +19,7 @@ export function GamePoolEditor({ entries, suggestions, onAdd, onRemove, readOnly
         <>
           <label className="label" htmlFor="pool">Add game (press Enter)</label>
           <input
-            id="pool" className="field max-w-[600px]" autoComplete="off" placeholder="Type a game"
+            id="pool" className="field max-w-[600px]" maxLength={MAX_TEXT_LENGTH} autoComplete="off" placeholder="Type a game"
             value={draft} onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && draft.trim()) { onAdd(draft); setDraft(''); } }}
           />

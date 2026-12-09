@@ -3,7 +3,8 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { Divider } from '@/components/Divider';
-import { quickPicks, sameName, suggestedNames } from '@/domain/pool';
+import { MAX_SCORE, MAX_TEXT_LENGTH, parseScore } from '@/domain/limits';
+import { knownPoolIds, quickPicks, sameName, suggestedNames } from '@/domain/pool';
 
 /** Mouse + keyboard scoring: number fields, Tab/Enter to move on, big +/- buttons. */
 export default function AddResultPage() {
@@ -11,8 +12,9 @@ export default function AddResultPage() {
   const data = useNight(id);
   const { snapshot, addGame } = useData();
   const navigate = useNavigate();
-  // The game wheel passes its winner along in the navigation state.
-  const prefill = (useLocation().state as { gameName?: string } | null)?.gameName ?? '';
+  // The game wheel passes the id of its winner along in the navigation state.
+  const wheelPick = (useLocation().state as { boardGameId?: string } | null)?.boardGameId;
+  const prefill = snapshot.boardGames.find((b) => b.id === wheelPick)?.name ?? '';
   const [gameName, setGameName] = useState(prefill);
   const [scores, setScores] = useState<Record<string, string>>({});
   const gameRef = useRef<HTMLInputElement>(null);
@@ -25,10 +27,13 @@ export default function AddResultPage() {
   }, []);
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names } = data;
-  const picks = quickPicks(night.gamePoolIds, games);
+  const picks = quickPicks(knownPoolIds(night.gamePoolIds, snapshot.boardGames), games);
 
-  const num = (pid: string) => parseInt(scores[pid] ?? '0', 10) || 0;
-  const step = (pid: string, d: number) => setScores((s) => ({ ...s, [pid]: String(num(pid) + d) }));
+  const num = (pid: string) => parseScore(scores[pid] ?? '0');
+  const step = (pid: string, d: number) => setScores((s) => ({ ...s, [pid]: String(parseScore(String(num(pid) + d))) }));
+  // Keep partial input like "-" or "" while typing, but never more than the server accepts.
+  const type = (pid: string, text: string) =>
+    setScores((s) => ({ ...s, [pid]: Math.abs(parseInt(text, 10)) > MAX_SCORE ? String(parseScore(text)) : text }));
   const save = async () => {
     if (!gameName.trim()) return gameRef.current?.focus();
     await addGame(night.id, gameName, Object.fromEntries(players.map((p) => [p.id, num(p.id)])));
@@ -43,7 +48,7 @@ export default function AddResultPage() {
       <Divider />
       <label className="label" htmlFor="gn">Board game</label>
       <input
-        id="gn" ref={gameRef} className="field max-w-[600px]" list="games" autoComplete="off" placeholder="e.g. Catan"
+        id="gn" ref={gameRef} className="field max-w-[600px]" maxLength={MAX_TEXT_LENGTH} list="games" autoComplete="off" placeholder="e.g. Catan"
         value={gameName} onChange={(e) => setGameName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); focusInput(0); } }}
       />
@@ -55,7 +60,7 @@ export default function AddResultPage() {
           <span className="label">From tonight’s pool</span>
           <div className="flex flex-wrap gap-2.5">
             {picks.map(({ boardGameId, played }) => {
-              const name = names[boardGameId] ?? 'Game';
+              const name = names[boardGameId];
               const selected = sameName(name, gameName);
               return (
                 <button
@@ -78,8 +83,9 @@ export default function AddResultPage() {
               <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="size-[68px] cursor-pointer rounded-2xl border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, -1)}>−</button>
               <input
                 ref={(el) => { inputs.current[i] = el; }}
-                type="number" className="field !w-[140px] text-center !text-4xl font-extrabold" value={scores[p.id] ?? '0'}
-                onChange={(e) => setScores((s) => ({ ...s, [p.id]: e.target.value }))}
+                type="number" min={-MAX_SCORE} max={MAX_SCORE} step={1}
+                className="field !w-[140px] text-center !text-4xl font-extrabold" value={scores[p.id] ?? '0'}
+                onChange={(e) => type(p.id, e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); i < players.length - 1 ? focusInput(i + 1) : save(); } }}
               />
               <button tabIndex={-1} aria-label={`Plus for ${p.name}`} className="size-[68px] cursor-pointer rounded-2xl border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, 1)}>+</button>

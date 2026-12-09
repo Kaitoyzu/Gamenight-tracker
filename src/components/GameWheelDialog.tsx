@@ -3,7 +3,7 @@ import { Wheel, type WheelSegment } from './Wheel';
 
 interface Props {
   games: WheelSegment[];
-  onUse(name: string): void;
+  onUse(boardGameId: string): void; // the winner's key
   onClose(): void;
 }
 
@@ -36,7 +36,7 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
             <div className="rounded-2xl border-[3px] border-brown bg-tint p-8">
               <small className="text-lg font-bold uppercase tracking-widest text-brown">Next up</small>
               <p className="mb-6 mt-2 break-words text-6xl font-extrabold">{winner.label}</p>
-              <button type="button" className="btn" onClick={() => onUse(winner.label)}>Play this game</button>
+              <button type="button" className="btn" onClick={() => onUse(winner.key)}>Play this game</button>
             </div>
           )}
         </div>

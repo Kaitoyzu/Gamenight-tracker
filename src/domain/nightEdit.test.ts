@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  runningNight,
   addPlayerToGames, applyPlayerChange, diffPlayers, playersWithScores, removePlayerFromGames, reopen, toDayString, withDay,
 } from './nightEdit';
 import { nightWinners, rankPlayers } from './scoring';
@@ -46,8 +47,8 @@ describe('night editing', () => {
   });
 
   it('reopens a finished night', () => {
-    const n = reopen({ id: 'n', name: '', location: '', date: 1, endedAt: 2, playerIds: [] });
-    expect(n).toEqual({ id: 'n', name: '', location: '', date: 1, playerIds: [] });
+    const n = reopen({ id: 'n', name: '', location: '', date: 1, endedAt: 2, playerIds: [], gamePoolIds: [] });
+    expect(n).toEqual({ id: 'n', name: '', location: '', date: 1, playerIds: [], gamePoolIds: [] });
     expect('endedAt' in n).toBe(false);
   });
 
@@ -58,5 +59,19 @@ describe('night editing', () => {
     expect([moved.getFullYear(), moved.getMonth(), moved.getDate(), moved.getHours(), moved.getMinutes()]).toEqual([2025, 11, 31, 19, 30]);
     expect(withDay(ts, '')).toBe(ts);
     expect(withDay(ts, 'nonsense')).toBe(ts);
+  });
+});
+
+describe('runningNight', () => {
+  const night = (id: string, endedAt?: number) => ({ id, name: '', location: '', date: 1, playerIds: [], gamePoolIds: [], ...(endedAt && { endedAt }) });
+
+  it('finds the night in progress', () => {
+    expect(runningNight([night('a', 5), night('b')])?.id).toBe('b');
+    expect(runningNight([night('a', 5)])).toBeUndefined();
+  });
+
+  it('can leave out the night that is about to be reopened', () => {
+    expect(runningNight([night('a', 5), night('b')], 'b')).toBeUndefined();
+    expect(runningNight([night('a', 5), night('b')], 'a')?.id).toBe('b');
   });
 });

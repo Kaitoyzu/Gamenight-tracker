@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { EmptyState } from '@/components/EmptyState';
-import { DeleteNightButton } from '@/components/DeleteNightButton';
+import { EditNightLink } from '@/components/EditNightLink';
 import { formatDate } from '@/lib/format';
 import { downloadText } from '@/lib/download';
 import { nightWinners, rankPlayers } from '@/domain/scoring';
@@ -51,8 +51,7 @@ export default function HomePage() {
                   </div>
                   <span className="tag">{n.endedAt ? `Winner: ${winnerOf(n.id)}` : 'In progress'}</span>
                 </Link>
-                <Link to={`/night/${n.id}/edit`} className="btn btn-alt btn-sm" aria-label={`Edit night ${n.name || 'Game night'}`}>Edit</Link>
-                <DeleteNightButton nightId={n.id} className="btn btn-danger-alt btn-sm" />
+                <EditNightLink nightId={n.id} nightName={n.name} />
               </div>
             );
           })

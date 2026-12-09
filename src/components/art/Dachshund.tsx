@@ -57,6 +57,20 @@ export function Trophy({ className = 'w-[110px] flex-none' }: { className?: stri
   );
 }
 
+/** Dachshund head looking down, nose first. Marks the winning segment of the wheel. */
+export function DachshundPointer({ className = '' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 64 96" aria-hidden="true">
+      <path d="M18 8 Q32 0 46 8 Q56 26 46 48 L40 82 Q32 96 24 82 L18 48 Q8 26 18 8Z" fill="#8a5a2b" stroke="#111" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M17 14 Q-2 24 6 56 Q18 60 20 36Z" fill="#8a5a2b" stroke="#111" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M47 14 Q66 24 58 56 Q46 60 44 36Z" fill="#8a5a2b" stroke="#111" strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="24" cy="34" r="3.5" fill="#111" />
+      <circle cx="40" cy="34" r="3.5" fill="#111" />
+      <ellipse cx="32" cy="84" rx="8" ry="7" fill="#111" />
+    </svg>
+  );
+}
+
 export function LogoDog({ className = 'h-11 w-14' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 90 44" aria-hidden="true">

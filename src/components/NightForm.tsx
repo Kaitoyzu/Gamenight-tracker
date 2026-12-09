@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useData } from '@/data/DataProvider';
+import { MAX_TEXT_LENGTH } from '@/domain/limits';
 
 export interface NightFormValue {
   name: string;
@@ -33,9 +34,9 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
     <div className="grid grid-cols-[1fr_1.3fr] items-start gap-16">
       <div>
         <label className="label" htmlFor="nn">Night name (optional)</label>
-        <input id="nn" className="field" value={name} onChange={(e) => set({ name: e.target.value })} placeholder="Friday Catan crew" />
+        <input id="nn" className="field" maxLength={MAX_TEXT_LENGTH} value={name} onChange={(e) => set({ name: e.target.value })} placeholder="Friday Catan crew" />
         <label className="label mt-5" htmlFor="nl">Location (optional)</label>
-        <input id="nl" className="field" value={location} onChange={(e) => set({ location: e.target.value })} placeholder="Anna’s place" />
+        <input id="nl" className="field" maxLength={MAX_TEXT_LENGTH} value={location} onChange={(e) => set({ location: e.target.value })} placeholder="Anna’s place" />
         {day !== undefined && (
           <>
             <label className="label mt-5" htmlFor="nd">Date</label>
@@ -46,7 +47,7 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
       <div>
         <label className="label" htmlFor="np">Add player (press Enter)</label>
         <input
-          id="np" className="field" autoFocus={autoFocusPlayers} value={draft} placeholder="Type a name"
+          id="np" className="field" maxLength={MAX_TEXT_LENGTH} autoFocus={autoFocusPlayers} value={draft} placeholder="Type a name"
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { add(draft); setDraft(''); } }}
         />

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
@@ -8,7 +9,8 @@ import { Leaderboard } from '@/components/Leaderboard';
 import { GameList } from '@/components/GameList';
 import { NowPlayingStrip } from '@/components/NowPlayingStrip';
 import { GamePoolEditor } from '@/components/GamePoolEditor';
-import { poolStatus, remainingGames, suggestedNames } from '@/domain/pool';
+import { GameWheelDialog } from '@/components/GameWheelDialog';
+import { knownPoolIds, poolStatus, remainingGames, suggestedNames } from '@/domain/pool';
 import { formatDate } from '@/lib/format';
 
 /** Night in progress. Doubles as the table display: big, readable from a few meters away. */
@@ -17,11 +19,16 @@ export default function NightPage() {
   const data = useNight(id);
   const { snapshot, finishNight, addToPool, removeFromPool } = useData();
   const navigate = useNavigate();
+  const [spinning, setSpinning] = useState(false);
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
   const last = games[games.length - 1];
   const pool = poolStatus(night.gamePoolIds, games);
-  const left = remainingGames(night.gamePoolIds, games).length;
+  // Entries without a known game are listed (so they can be removed) but never counted or spun.
+  const playable = knownPoolIds(night.gamePoolIds, snapshot.boardGames);
+  const open = remainingGames(playable, games);
+  const left = open.length;
+  const canSpin = left >= 2;
 
   return (
     <>
@@ -56,10 +63,24 @@ export default function NightPage() {
             <div>
               <h2 className="mb-1 text-3xl font-bold">Game pool</h2>
               <p className="mb-4 text-xl">
-                {pool.length ? `${left} of ${pool.length} still to play` : 'No games in the pool yet.'}
+                {playable.length ? `${left} of ${playable.length} still to play` : 'No games in the pool yet.'}
               </p>
+              {!night.endedAt && (
+                <div className="mb-5">
+                  {left === 1 ? (
+                    // Nothing to pick from: skip the wheel and go straight to the result screen.
+                    <button className="btn" onClick={() => navigate(`/night/${night.id}/add`, { state: { boardGameId: open[0] } })}>
+                      Play last game
+                    </button>
+                  ) : (
+                    <button className="btn" disabled={!canSpin} onClick={() => setSpinning(true)}>
+                      {canSpin ? 'Spin for next game' : 'No games left :('}
+                    </button>
+                  )}
+                </div>
+              )}
               <GamePoolEditor
-                entries={pool.map((e) => ({ key: e.boardGameId, name: names[e.boardGameId] ?? 'Game', played: e.played }))}
+                entries={pool.map((e) => ({ key: e.boardGameId, name: names[e.boardGameId] ?? 'Unknown game', played: e.played }))}
                 suggestions={suggestedNames([], snapshot.boardGames.filter((b) => !night.gamePoolIds.includes(b.id)), [])}
                 onAdd={(name) => void addToPool(night.id, name)}
                 onRemove={(boardGameId) => void removeFromPool(night.id, boardGameId)}
@@ -70,6 +91,13 @@ export default function NightPage() {
         </div>
       </div>
       <NowPlayingStrip />
+      {spinning && !night.endedAt && (
+        <GameWheelDialog
+          games={open.map((boardGameId) => ({ key: boardGameId, label: names[boardGameId] }))}
+          onUse={(boardGameId) => navigate(`/night/${night.id}/add`, { state: { boardGameId } })}
+          onClose={() => setSpinning(false)}
+        />
+      )}
     </>
   );
 }

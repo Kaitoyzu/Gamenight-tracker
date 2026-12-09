@@ -73,12 +73,9 @@ export default function NightPage() {
                       Play last game
                     </button>
                   ) : (
-                    <>
-                      <button className="btn" disabled={!canSpin} aria-describedby={canSpin ? undefined : 'spin-hint'} onClick={() => setSpinning(true)}>
-                        {canSpin ? 'Spin for next game' : 'No games left :('}
-                      </button>
-                      {!canSpin && <p id="spin-hint" className="mt-2 text-lg">The wheel needs at least 2 unplayed games in the pool.</p>}
-                    </>
+                    <button className="btn" disabled={!canSpin} onClick={() => setSpinning(true)}>
+                      {canSpin ? 'Spin for next game' : 'No games left :('}
+                    </button>
                   )}
                 </div>
               )}

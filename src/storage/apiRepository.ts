@@ -35,6 +35,10 @@ export class ApiRepository implements Repository {
     return this.request(`/${kind}/${encodeURIComponent(item.id)}`, { method: 'PUT', body: JSON.stringify(item) }).then(() => {});
   }
 
+  private delete(kind: string, id: string) {
+    return this.request(`/${kind}/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(() => {});
+  }
+
   async load(): Promise<Snapshot> {
     return (await this.request('/snapshot')).json();
   }
@@ -42,6 +46,8 @@ export class ApiRepository implements Repository {
   saveBoardGame(g: BoardGame) { return this.put('board-games', g); }
   saveNight(n: Night) { return this.put('nights', n); }
   saveGame(g: GamePlayed) { return this.put('games', g); }
+  deleteNight(id: string) { return this.delete('nights', id); }
+  deleteGame(id: string) { return this.delete('games', id); }
   async exportJson() { return JSON.stringify(await this.load(), null, 2); }
 
   async importSnapshot(data: unknown): Promise<void> {

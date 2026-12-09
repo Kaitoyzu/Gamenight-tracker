@@ -80,10 +80,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
   };
 
   const retrySync = () => void sync?.retryNow();
+  // Without the discarded change the screen should show the server's version again.
+  const discard = (key: string) => {
+    sync?.discardRejected(key);
+    repository.load().then(commit, () => { /* offline: the next load shows it */ });
+  };
   return (
     <Ctx.Provider value={api}>
       {ready ? children : loadError ? <LoadErrorState message={loadError} onRetry={load} /> : <LoadingState />}
-      {syncState && <SyncBanner state={syncState} onRetry={retrySync} />}
+      {syncState && <SyncBanner state={syncState} snapshot={snapshot} onRetry={retrySync} onDiscard={discard} />}
     </Ctx.Provider>
   );
 }

@@ -1,4 +1,5 @@
 // Input validation for API payloads. Pure, no I/O, unit-tested.
+import { MAX_SCORE, MAX_TEXT_LENGTH } from '../src/domain/limits';
 import type { BoardGame, GamePlayed, Night, Player, Snapshot } from '../src/domain/types';
 
 export class ValidationError extends Error {}
@@ -15,9 +16,14 @@ const str = (o: Obj, k: string, opts: { optional?: boolean; max?: number } = {})
     throw new ValidationError(`${k} is required`);
   }
   if (typeof v !== 'string') throw new ValidationError(`${k} must be a string`);
-  if (v.length > (opts.max ?? 500)) throw new ValidationError(`${k} is too long`);
+  if (v.length > (opts.max ?? MAX_TEXT_LENGTH)) throw new ValidationError(`${k} is too long`);
   return v;
 };
+/** Checks an id taken from a URL path, e.g. for DELETE. */
+export function parseId(v: string): string {
+  return id({ id: v });
+}
+
 const id = (o: Obj, k = 'id'): string => {
   const v = str(o, k, { max: 100 })!;
   if (!v) throw new ValidationError(`${k} must not be empty`);
@@ -65,7 +71,7 @@ export function parseGame(v: unknown): GamePlayed {
   const s = obj(o.scores, 'scores');
   const scores: Record<string, number> = {};
   for (const [pid, pts] of Object.entries(s)) {
-    if (typeof pts !== 'number' || !Number.isInteger(pts) || Math.abs(pts) > 1e9) {
+    if (typeof pts !== 'number' || !Number.isInteger(pts) || Math.abs(pts) > MAX_SCORE) {
       throw new ValidationError(`score for ${pid} must be an integer`);
     }
     scores[pid] = pts;

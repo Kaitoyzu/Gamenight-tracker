@@ -9,12 +9,62 @@ React 19 · Vite · TypeScript · Tailwind CSS v4 · React Router · Vitest.
 Data lives in Postgres behind a small Node API (`server/`), reached through a repository
 interface. Why: [ADR 0001](docs/adr/0001-persistent-storage.md).
 
-## Getting started
+## Running it for game night (laptop)
+Needs Docker (with Docker Compose). The app and its Postgres database run as two containers
+on this laptop.
+
+**First time:**
+```bash
+cp .env.example .env     # then set POSTGRES_PASSWORD (any long random string)
+npm start                # builds and starts app + database
+```
+Then open **http://127.0.0.1:8080**.
+
+**Every game night:**
+```bash
+npm start   # starts the database and the app together
+npm stop    # stops both; all data is kept
+```
+The database only runs while the app runs: `npm start` starts both, `npm stop` stops both, and
+nothing starts on its own after a reboot. The app is only reachable from this laptop.
+
+> **Never run `docker compose down -v`.** The `-v` deletes the database volume, i.e. all nights
+> and scores. `npm stop` (or `docker compose down` without `-v`) keeps the data.
+
+**Saving and offline:** every change shows up immediately and is queued in the browser, then sent
+to the server. If the connection drops, a status line says how many changes are not saved yet; they
+are retried automatically (and with "Retry now"), also after reloading the page. If the server
+refuses a change, it is listed in that status line with the reason: "Retry now" sends it again,
+"Discard" drops it. The changes behind it are saved normally. The app needs the server to open.
+
+**Backups** (while the app is running):
+```bash
+docker compose exec -T db pg_dump -U gamenight gamenight > backup-$(date +%F).sql
+docker compose exec -T db psql -U gamenight gamenight < backup.sql    # restore into an empty database
+```
+"Export history (JSON)" on the home screen also downloads everything.
+
+**Moving old data over:** the first time a browser that still has data from the
+localStorage-only version opens the app, it uploads that data once (safe to repeat, nothing is
+overwritten except the same records). The old browser data is kept, only marked as imported.
+A downloaded "Export history (JSON)" file can be imported with `npm run import -- file.json`
+(run with `DATABASE_URL` pointing at the database).
+
+### Moving to a server later
+1. On the laptop: `npm start`, then make a backup with `pg_dump` (above).
+2. On the server: copy the repository and `.env`, and set in `.env`:
+   `APP_BIND=0.0.0.0` (reachable from the network) and `RESTART=unless-stopped` (starts on boot).
+3. `npm start` on the server, then restore the backup with `psql` (above).
+4. **Before it is reachable from the network**, put authentication in front (e.g. a reverse proxy
+   with basic auth). There are no accounts, and `POST /api/import` can overwrite data for anyone
+   who can reach the server. Use HTTPS there (needed for Spotify too).
+
+## Development
 Needs Node 22+ and Docker.
 ```bash
 npm install
-cp env.example .env            # set POSTGRES_PASSWORD and the same password in DATABASE_URL
-docker compose up -d db        # Postgres on 127.0.0.1:5432
+cp .env.example .env           # set POSTGRES_PASSWORD and the same password in DATABASE_URL
+docker compose up -d db        # only Postgres, on 127.0.0.1:5432 (npm stop stops it again)
 npm run server                 # API on :3001, applies migrations on start
 npm run dev                    # http://localhost:5173, proxies /api to the server
 ```
@@ -30,42 +80,18 @@ npm run import -- history.json   # import a JSON export (or a raw localStorage v
 ```
 
 ## Environment variables
-See `env.example`. No secrets are committed; `.env` is git-ignored.
+See `.env.example`. No secrets are committed; `.env` is git-ignored.
 
 | Variable | Used by | Meaning |
 | --- | --- | --- |
 | `POSTGRES_PASSWORD` | docker compose | Database password |
 | `APP_PORT`, `DB_PORT` | docker compose | Host ports (default 8080, 5432 on localhost only) |
+| `APP_BIND` | docker compose | Address the app listens on (default `127.0.0.1`, server: `0.0.0.0`) |
+| `RESTART` | docker compose | Restart policy (default `no`, server: `unless-stopped`) |
 | `DATABASE_URL` | server, migrate, import | Postgres connection string |
 | `PORT` | server | API port (default 3001) |
 | `STATIC_DIR` | server | Also serve the built frontend from this folder |
 | `VITE_STORAGE` | frontend build | `local` = browser-only storage, anything else = API |
-
-## Running it for game night
-```bash
-cp env.example .env && $EDITOR .env
-docker compose up -d --build   # app + API + Postgres on http://<host>:8080
-```
-There are no accounts: keep it on the home network/VPN, or put it behind a reverse proxy with
-basic auth. Data survives cleared browsers and is the same on every device.
-
-**Saving and offline:** every change shows up immediately and is queued in the browser, then sent
-to the server. If the Wi-Fi drops, a status line says how many changes are not saved yet; they are
-retried automatically (and with "Retry now"), also after reloading the page. The app needs the
-server to open.
-
-**Moving old data over:** the first time a browser that still has data from the
-localStorage-only version opens the app, it uploads that data once (safe to repeat, nothing is
-overwritten except the same records). The old browser data is kept, only marked as imported.
-A downloaded "Export history (JSON)" file can be imported with `npm run import -- file.json`
-(run with `DATABASE_URL` pointing at the database).
-
-**Backups:**
-```bash
-docker compose exec -T db pg_dump -U gamenight gamenight > backup-$(date +%F).sql   # e.g. nightly cron
-docker compose exec -T db psql -U gamenight gamenight < backup.sql                  # restore into an empty db
-```
-"Export history (JSON)" on the home screen still works and now exports the server data.
 
 ## Structure
 ```

@@ -1,9 +1,12 @@
-# docker compose up -d --build   -> app on http://<host>:${APP_PORT:-8080}
-# docker compose up -d db        -> only Postgres, for local development (npm run server)
+# npm start  (docker compose up -d --build) -> app + Postgres, app on http://127.0.0.1:8080
+# npm stop   (docker compose stop)          -> stops both; the data stays in the db-data volume
+# docker compose up -d db                   -> only Postgres, for local development (npm run server)
+# Laptop defaults: nothing starts on its own and the app is reachable from this machine only.
+# On a server set RESTART=unless-stopped and APP_BIND=0.0.0.0 in .env (see .env.example).
 services:
   db:
     image: postgres:16-alpine
-    restart: unless-stopped
+    restart: ${RESTART:-no}
     environment:
       POSTGRES_DB: gamenight
       POSTGRES_USER: gamenight
@@ -19,14 +22,14 @@ services:
 
   app:
     build: .
-    restart: unless-stopped
+    restart: ${RESTART:-no}
     depends_on:
       db:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://gamenight:${POSTGRES_PASSWORD}@db:5432/gamenight
     ports:
-      - "${APP_PORT:-8080}:8080"
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8080"
 
 volumes:
   db-data:

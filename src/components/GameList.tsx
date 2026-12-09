@@ -4,10 +4,12 @@ interface Props {
   games: GamePlayed[];
   players: Player[];
   names: Record<string, string>; // boardGameId -> name
+  /** Shown when there are no games. Screens with their own empty state pass a different hint. */
+  emptyText?: string;
 }
 
-export function GameList({ games, players, names }: Props) {
-  if (!games.length) return <p className="text-xl">No games yet. Time to play.</p>;
+export function GameList({ games, players, names, emptyText = 'No games yet. Time to play.' }: Props) {
+  if (!games.length) return <p className="text-xl">{emptyText}</p>;
   return (
     <>
       {[...games].reverse().map((g) => (

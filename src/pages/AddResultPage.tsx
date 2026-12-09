@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { Divider } from '@/components/Divider';
+import { TeamWheelDialog } from '@/components/TeamWheelDialog';
 import { MAX_SCORE, MAX_TEXT_LENGTH, parseScore } from '@/domain/limits';
 import { knownPoolIds, quickPicks, sameName, suggestedNames } from '@/domain/pool';
 
@@ -17,6 +18,8 @@ export default function AddResultPage() {
   const prefill = snapshot.boardGames.find((b) => b.id === wheelPick)?.name ?? '';
   const [gameName, setGameName] = useState(prefill);
   const [scores, setScores] = useState<Record<string, string>>({});
+  const [makingTeams, setMakingTeams] = useState(false);
+  const [teamOf, setTeamOf] = useState<Record<string, number>>({}); // playerId -> team number, only shown
   const gameRef = useRef<HTMLInputElement>(null);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   // With the game already filled in, start at the first score.
@@ -43,8 +46,13 @@ export default function AddResultPage() {
 
   return (
     <>
-      <h1 className="mb-3 text-6xl">Add game result</h1>
-      <p className="text-xl">Pick the game, then set points per player. Tab or Enter moves on.</p>
+      <div className="flex items-center gap-4">
+        <div className="flex-1">
+          <h1 className="mb-3 text-6xl">Add game result</h1>
+          <p className="text-xl">Pick the game, then set points per player. Tab or Enter moves on.</p>
+        </div>
+        <button type="button" className="btn btn-alt" onClick={() => setMakingTeams(true)}>Make teams</button>
+      </div>
       <Divider />
       <label className="label" htmlFor="gn">Board game</label>
       <input
@@ -77,8 +85,13 @@ export default function AddResultPage() {
       )}
       <div className="mt-6">
         {players.map((p, i) => (
-          <div key={p.id} className="grid grid-cols-[260px_auto] items-center gap-5 border-b-2 border-tint py-3">
-            <div className="truncate text-[32px] font-extrabold">{p.name}</div>
+          <div key={p.id} className="grid grid-cols-[400px_auto] items-center gap-5 border-b-2 border-tint py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="truncate text-[32px] font-extrabold">{p.name}</span>
+              {teamOf[p.id] && (
+                <span className="shrink-0 rounded-full bg-tint-strong px-3.5 py-1 text-lg font-bold">Team {teamOf[p.id]}</span>
+              )}
+            </div>
             <div className="flex items-center gap-2.5">
               <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="size-[68px] cursor-pointer rounded-2xl border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, -1)}>−</button>
               <input
@@ -97,6 +110,13 @@ export default function AddResultPage() {
         <Link to={`/night/${night.id}`} className="btn btn-alt">Cancel</Link>
         <button className="btn" onClick={save}>Save result</button>
       </div>
+      {makingTeams && (
+        <TeamWheelDialog
+          players={players}
+          onTeams={(teams) => setTeamOf(Object.fromEntries(teams.flatMap((t, i) => t.map((p) => [p.id, i + 1]))))}
+          onClose={() => setMakingTeams(false)}
+        />
+      )}
     </>
   );
 }

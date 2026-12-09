@@ -12,6 +12,8 @@ interface Props {
   segments: WheelSegment[]; // at least 2 to be spinnable
   onResult(segment: WheelSegment): void;
   onSpinStart?(): void;
+  /** Index to land on, for callers that have already drawn the result. Random if left out. */
+  pick?(): number;
   /** Text of the spin button. */
   spinLabel?: string;
 }
@@ -37,11 +39,11 @@ const point = (deg: number) => {
 };
 
 /**
- * Generic wheel of fortune. The winner is drawn before the animation starts and reported through
- * `onResult` once the wheel has stopped on it. With reduced motion the wheel jumps there directly.
+ * Generic wheel of fortune. The winner is drawn (or taken from `pick`) before the animation starts
+ * and reported through `onResult` once the wheel has stopped on it. With reduced motion the wheel jumps there directly.
  * Remount (change `key`) if the segments change.
  */
-export function Wheel({ segments, onResult, onSpinStart, spinLabel = 'Spin' }: Props) {
+export function Wheel({ segments, onResult, onSpinStart, pick, spinLabel = 'Spin' }: Props) {
   const [rotation, setRotation] = useState(0);
   const [duration, setDuration] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -55,7 +57,7 @@ export function Wheel({ segments, onResult, onSpinStart, spinLabel = 'Spin' }: P
 
   const spin = () => {
     if (spinning || count < 2) return;
-    const index = pickIndex(count, cryptoUint32);
+    const index = pick ? pick() : pickIndex(count, cryptoUint32);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     onSpinStart?.();
     setRotation((r) => landingRotation(r, index, count, reduced ? 0 : TURNS));

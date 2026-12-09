@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { assignTeams, revealOrder, teamSizes } from '@/domain/teams';
+import { assignTeams, maxTeams, revealOrder, shuffle, teamSizes } from '@/domain/teams';
 import type { Player } from '@/domain/types';
 import { cryptoUint32 } from '@/lib/random';
 import { Wheel } from './Wheel';
 
 interface Props {
   players: Player[]; // the night's players
+  /** Called with the teams each time a draw is finished. */
+  onTeams?(teams: Player[][]): void;
   onClose(): void;
 }
 
@@ -13,19 +15,22 @@ interface Draw {
   round: number; // remounts the wheel on every new draw
   teams: Player[][];
   order: Player[];
+  // Where the names sit on the wheel. Shuffled separately from `order`: in reveal order the next
+  // stop would always be the neighbouring segment, and neighbours alternate teams.
+  wheel: Player[];
   revealed: number; // how many players of `order` are shown
 }
 
 /** Full-screen "Make teams" tool: choose players and team count, then spin. Nothing is stored. */
-export function TeamWheelDialog({ players, onClose }: Props) {
+export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [out, setOut] = useState<string[]>([]); // ids of players sitting this one out
   const [wanted, setWanted] = useState(2);
   const [draw, setDraw] = useState<Draw>();
 
   const taking = players.filter((p) => !out.includes(p.id));
-  const teamCount = Math.max(2, Math.min(wanted, taking.length));
-  const enough = taking.length >= 2;
+  const teamCount = Math.max(2, Math.min(wanted, maxTeams(taking.length)));
+  const enough = maxTeams(taking.length) >= 2;
   const done = !!draw && draw.revealed >= draw.order.length;
   const stage = !draw ? 'setup' : done ? 'result' : 'draw';
 
@@ -36,9 +41,14 @@ export function TeamWheelDialog({ players, onClose }: Props) {
     dialog.current?.querySelector<HTMLElement>(stage === 'draw' ? '[data-spin]' : '[data-focus]')?.focus();
   }, [stage, draw?.round]);
 
+  useEffect(() => {
+    if (done) onTeams?.(draw.teams);
+  }, [done, draw?.round]);
+
   const start = () => {
     const teams = assignTeams(taking, teamCount, cryptoUint32);
-    setDraw({ round: (draw?.round ?? 0) + 1, teams, order: revealOrder(teams), revealed: 0 });
+    const order = revealOrder(teams);
+    setDraw({ round: (draw?.round ?? 0) + 1, teams, order, wheel: shuffle(order, cryptoUint32), revealed: 0 });
   };
   // The last player has only one place left to go, so they are shown without a spin.
   const revealNext = () =>
@@ -61,7 +71,7 @@ export function TeamWheelDialog({ players, onClose }: Props) {
           </h3>
           <ul className={`break-words font-extrabold ${done ? 'mt-2 text-4xl leading-snug' : 'text-2xl'}`}>
             {team.map((p) => (
-              <li key={p.id}>{shown.has(p.id) ? p.name : <span className="text-tint-strong" aria-label="open place">?</span>}</li>
+              <li key={p.id}>{shown.has(p.id) ? p.name : <span className="text-brown" aria-label="open place">?</span>}</li>
             ))}
           </ul>
         </li>
@@ -78,7 +88,8 @@ export function TeamWheelDialog({ players, onClose }: Props) {
         <h2 id="teams-title" data-focus={done || undefined} tabIndex={-1} className="text-4xl font-extrabold outline-none">
           {done ? 'Tonight’s teams' : 'Make teams'}
         </h2>
-        <button type="button" className="btn btn-alt" onClick={() => dialog.current?.close()}>Close</button>
+        {/* After the draw, Close moves to the bottom row with the other actions. */}
+        {!done && <button type="button" className="btn btn-alt" onClick={() => dialog.current?.close()}>Close</button>}
       </div>
       <p className="sr-only" aria-live="polite">
         {done ? summary : latest ? `${latest.name} joins Team ${teamOf(latest)}` : ''}
@@ -111,9 +122,9 @@ export function TeamWheelDialog({ players, onClose }: Props) {
             <div className="flex items-center gap-4" role="group" aria-labelledby="team-count">
               <button type="button" className="btn btn-alt" aria-label="Fewer teams" disabled={teamCount <= 2} onClick={() => setWanted(teamCount - 1)}>−</button>
               <output className="w-12 text-center text-4xl font-extrabold">{teamCount}</output>
-              <button type="button" className="btn btn-alt" aria-label="More teams" disabled={teamCount >= taking.length} onClick={() => setWanted(teamCount + 1)}>+</button>
+              <button type="button" className="btn btn-alt" aria-label="More teams" disabled={teamCount >= maxTeams(taking.length)} onClick={() => setWanted(teamCount + 1)}>+</button>
               <p className="text-xl" aria-live="polite">
-                {enough ? `${taking.length} players: ${teamSizes(taking.length, teamCount).join(' + ')}` : 'Choose at least two players.'}
+                {enough ? `${taking.length} players: ${teamSizes(taking.length, teamCount).join(' + ')}` : 'Choose at least three players.'}
               </p>
             </div>
           </div>
@@ -125,8 +136,8 @@ export function TeamWheelDialog({ players, onClose }: Props) {
         <div className="mt-2 grid grid-cols-[auto_1fr] items-center gap-10">
           <Wheel
             key={draw.round}
-            segments={draw.order.map((p) => ({ key: p.id, label: shown.has(p.id) ? `✓ ${p.name}` : p.name }))}
-            pick={() => draw.revealed} // the wheel lands on the next player of the draw
+            segments={draw.wheel.map((p) => ({ key: p.id, label: shown.has(p.id) ? `✓ ${p.name}` : p.name }))}
+            pick={() => draw.wheel.indexOf(draw.order[draw.revealed])} // lands on the next player of the draw
             spinLabel={latest ? 'Spin next player' : 'Spin'}
             onResult={revealNext}
           />
@@ -135,9 +146,6 @@ export function TeamWheelDialog({ players, onClose }: Props) {
               {latest ? `${latest.name} → Team ${teamOf(latest)}` : 'Spin to draw the first player.'}
             </p>
             {teamCards}
-            <button type="button" className="btn btn-alt mt-4" onClick={() => setDraw({ ...draw, revealed: draw.order.length })}>
-              Show all teams
-            </button>
           </div>
         </div>
       )}
@@ -146,8 +154,9 @@ export function TeamWheelDialog({ players, onClose }: Props) {
         <div className="mt-6">
           {teamCards}
           <div className="mt-6 flex justify-center gap-4">
-            <button type="button" className="btn btn-alt" onClick={() => setDraw(undefined)}>Change players or teams</button>
-            <button type="button" className="btn" onClick={start}>Spin again</button>
+            <button type="button" className="btn btn-alt" onClick={() => setDraw(undefined)}>Restart</button>
+            <button type="button" className="btn btn-alt" onClick={start}>Spin again</button>
+            <button type="button" className="btn" onClick={() => dialog.current?.close()}>Close</button>
           </div>
         </div>
       )}

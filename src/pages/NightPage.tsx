@@ -40,7 +40,7 @@ export default function NightPage() {
       <div className="grid grid-cols-[1.4fr_1fr] gap-12">
         <div>
           <h2 className="mb-4 text-3xl font-bold">Games tonight</h2>
-          <GameList games={games} players={players} names={names} />
+          <GameList games={games} players={players} names={names} emptyText="Results you add show up here." />
         </div>
         <div className="space-y-8">
           {last && (

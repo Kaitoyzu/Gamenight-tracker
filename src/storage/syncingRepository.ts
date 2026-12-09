@@ -1,12 +1,12 @@
-import type { BoardGame, GamePlayed, Night, Player, Snapshot } from '@/domain/types';
+import { withNightDefaults, type BoardGame, type GamePlayed, type Night, type Player, type Snapshot } from '@/domain/types';
 import type { Repository } from './repository';
 
 /**
  * Online-first repository with a write outbox (docs/adr/0001-persistent-storage.md).
  *
  * Saves resolve as soon as the change is queued in local storage, so a dropped Wi-Fi never loses a
- * score. The queue is sent to the remote repository in order (players and board games before the
- * nights and games that reference them) and retried with backoff. Loading needs the remote; pending
+ * score. The queue is sent to the remote repository in order, with players and board games always
+ * ahead of the nights and games that may reference them, and retried with backoff. Loading needs the remote; pending
  * changes are laid over the loaded snapshot so the screen always shows them.
  *
  * A change the server refuses (bad data, a record it points to is gone) would fail the same way
@@ -69,8 +69,10 @@ export class SyncingRepository implements Repository {
     this.key = opts.key ?? 'long-boi-lounge:outbox';
     this.delays = opts.retryDelaysMs ?? [2_000, 5_000, 15_000, 30_000, 60_000];
     this.schedule = opts.schedule ?? ((fn, ms) => setTimeout(fn, ms));
-    this.queue = this.read(this.key);
-    this.rejected = this.read(`${this.key}:rejected`);
+    // Nights stored by an earlier version have no game pool yet.
+    const upgrade = (c: Change): Change => (c.kind === 'nights' ? { ...c, item: withNightDefaults(c.item) } : c);
+    this.queue = this.read<Change>(this.key).map(upgrade);
+    this.rejected = this.read<RejectedChange>(`${this.key}:rejected`).map((r) => ({ ...r, change: upgrade(r.change) }));
     this.state = { pending: this.queue.length, error: null, retrying: false, rejected: this.rejected };
   }
 
@@ -156,7 +158,11 @@ export class SyncingRepository implements Repository {
     // position preserves the order records were created in, which the foreign keys rely on.
     const i = this.queue.findIndex((c) => keyOf(c) === key);
     if (i >= 0) this.queue[i] = change;
-    else this.queue.push(change);
+    else if (change.kind === 'players' || change.kind === 'boardGames') {
+      // These reference nothing, and an already queued night may now point at them (game pool).
+      const j = this.queue.findIndex((c) => c.kind === 'nights' || c.kind === 'games');
+      this.queue.splice(j < 0 ? this.queue.length : j, 0, change);
+    } else this.queue.push(change);
     this.persist();
     this.set({});
     void this.flush();
@@ -188,9 +194,11 @@ export class SyncingRepository implements Repository {
         rejectedWith = message(e);
       }
       // While the change was in flight it may have been replaced by a newer version (send that
-      // one next) or dropped by a delete (nothing left to do). Only the change that was sent leaves.
-      if (this.queue[0] === change) {
-        this.queue.shift();
+      // one next) or dropped by a delete (nothing left to do). It may also no longer be first:
+      // records it does not depend on can be queued ahead of it. Only the change that was sent leaves.
+      const sent = this.queue.indexOf(change);
+      if (sent >= 0) {
+        this.queue.splice(sent, 1);
         if (rejectedWith !== null) this.rejected.push({ key: keyOf(change), change, error: rejectedWith });
       }
       this.persist();

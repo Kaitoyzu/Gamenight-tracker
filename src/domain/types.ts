@@ -19,6 +19,7 @@ export interface Night {
   date: number; // epoch ms, when the night started
   endedAt?: number; // set when the night is finished
   playerIds: string[];
+  gamePoolIds: string[]; // board game ids that could be played this night
 }
 
 export interface GamePlayed {
@@ -35,5 +36,8 @@ export interface Snapshot {
   nights: Night[];
   games: GamePlayed[];
 }
+
+/** Fills fields that data stored by earlier versions does not have. */
+export const withNightDefaults = (n: Night): Night => ({ ...n, gamePoolIds: n.gamePoolIds ?? [] });
 
 export const emptySnapshot = (): Snapshot => ({ players: [], boardGames: [], nights: [], games: [] });

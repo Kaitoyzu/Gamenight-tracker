@@ -55,6 +55,10 @@ export function parseNight(v: unknown): Night {
   if (!Array.isArray(o.playerIds)) throw new ValidationError('playerIds must be an array');
   const playerIds = o.playerIds.map((playerId) => id({ playerId }, 'playerId'));
   if (new Set(playerIds).size !== playerIds.length) throw new ValidationError('playerIds must be unique');
+  const pool = o.gamePoolIds ?? []; // absent in data from before the game pool
+  if (!Array.isArray(pool)) throw new ValidationError('gamePoolIds must be an array');
+  const gamePoolIds = pool.map((boardGameId) => id({ boardGameId }, 'boardGameId'));
+  if (new Set(gamePoolIds).size !== gamePoolIds.length) throw new ValidationError('gamePoolIds must be unique');
   const endedAt = time(o, 'endedAt', true);
   return {
     id: id(o),
@@ -63,6 +67,7 @@ export function parseNight(v: unknown): Night {
     date: time(o, 'date')!,
     ...(endedAt !== undefined && { endedAt }),
     playerIds,
+    gamePoolIds,
   };
 }
 

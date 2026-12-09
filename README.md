@@ -112,7 +112,7 @@ Exactly three colors: white background, black text, brown for highlights. This i
 `tint-strong` (tints of the brown) exist. Use tints and font weight for states instead of new colors.
 
 ## Changing the schema
-Add a new numbered file in `server/migrations/` (e.g. `002_night_games.sql`); never edit an applied
+Add a new numbered file in `server/migrations/` (e.g. `003_avatars.sql`); never edit an applied
 one. It runs on the next server start or `npm run db:migrate`. Update `server/db.ts` and
 `src/domain/types.ts` alongside.
 

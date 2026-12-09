@@ -1,4 +1,4 @@
-import { emptySnapshot, type Snapshot } from '@/domain/types';
+import { emptySnapshot, withNightDefaults, type Snapshot } from '@/domain/types';
 import type { Repository } from './repository';
 
 export const LOCAL_STORAGE_KEY = 'long-boi-lounge:v1';
@@ -12,7 +12,10 @@ export class LocalStorageRepository implements Repository {
     if (this.snap) return this.snap;
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) this.snap = { ...emptySnapshot(), ...JSON.parse(raw).data };
+      if (raw) {
+        const data: Snapshot = { ...emptySnapshot(), ...JSON.parse(raw).data };
+        this.snap = { ...data, nights: data.nights.map(withNightDefaults) };
+      }
     } catch {
       /* corrupt or unavailable storage: start empty */
     }

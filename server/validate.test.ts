@@ -8,8 +8,16 @@ describe('validate', () => {
   });
 
   it('keeps optional fields only when present', () => {
-    expect(parseNight({ id: 'n', date: 5, playerIds: ['a'] })).toEqual({ id: 'n', name: '', location: '', date: 5, playerIds: ['a'] });
+    expect(parseNight({ id: 'n', date: 5, playerIds: ['a'] })).toEqual({ id: 'n', name: '', location: '', date: 5, playerIds: ['a'], gamePoolIds: [] });
     expect(parseNight({ id: 'n', name: 'x', location: 'y', date: 5, endedAt: 9, playerIds: [] }).endedAt).toBe(9);
+  });
+
+  it('validates the game pool', () => {
+    const n = { id: 'n', date: 1, playerIds: [] };
+    expect(parseNight({ ...n, gamePoolIds: ['b', 'a'] }).gamePoolIds).toEqual(['b', 'a']);
+    expect(() => parseNight({ ...n, gamePoolIds: 'a' })).toThrow(ValidationError);
+    expect(() => parseNight({ ...n, gamePoolIds: ['a', 'a'] })).toThrow(ValidationError);
+    expect(() => parseNight({ ...n, gamePoolIds: [''] })).toThrow(ValidationError);
   });
 
   it('rejects bad scores and duplicate players', () => {

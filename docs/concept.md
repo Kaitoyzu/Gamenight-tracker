@@ -40,7 +40,8 @@ Later:
 5. Profile / stats: per-player history (wins, best games, etc.)
 
 The layout of the first sketch should leave room for later features: an avatar slot
-in the header and a "now playing" strip on the night-in-progress screen.
+in the header. (A "now playing" placeholder strip on the night-in-progress screen was
+removed again; Spotify is researched in `docs/spotify.md`.)
 
 Layout notes for a laptop / designated screen:
 - Desktop landscape layout only, no responsive or mobile breakpoints.
@@ -109,7 +110,7 @@ screen. No PWA, no native app and no mobile layout are required.
   scope), Next.js (no need for server rendering or SEO), Firebase (similar to
   Supabase but NoSQL), custom Node + Postgres (most control, most work).
 
-Spotify (later):
+Spotify (later, researched in `docs/spotify.md`, implementation issue #24):
 - Web API "currently playing" endpoint with OAuth (PKCE), polled every few
   seconds. Treat it as optional and build it last. Check Spotify's current
   developer-mode limits early, since apps in development mode can only serve a

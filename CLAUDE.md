@@ -5,5 +5,10 @@
 - Colors: only theme tokens (`white`, `ink`, `brown`, `tint`, `tint-strong`). Never add colors.
 - Keep `src/domain` free of React and browser APIs; add tests for rule changes (`npm test`).
 - All persistence goes through `Repository` (`src/storage`). Components never touch `localStorage`.
+- Storage: Postgres via the API in `server/`, wrapped in an offline outbox (`SyncingRepository`).
+  Writes are idempotent upserts by client-generated id; keep them that way so retries stay safe.
+  Background: `docs/adr/0001-persistent-storage.md`.
+- Schema changes: new numbered SQL file in `server/migrations/`, never edit an applied one.
+- Without a database: `VITE_STORAGE=local` in `.env` uses the old localStorage repository.
 - New dachshund art goes into `src/components/art/Dachshund.tsx`, simple line art, black outline, brown fill.
 - Before finishing a change: `npm run typecheck && npm test && npm run build`.

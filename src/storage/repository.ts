@@ -11,5 +11,9 @@ export interface Repository {
   saveBoardGame(game: BoardGame): Promise<void>;
   saveNight(night: Night): Promise<void>;
   saveGame(game: GamePlayed): Promise<void>;
+  /** Deletes a night together with its games (cascade). Players and board games are kept. No error if it does not exist. */
+  deleteNight(id: string): Promise<void>;
+  /** Deletes one game result. No error if it does not exist. */
+  deleteGame(id: string): Promise<void>;
   exportJson(): Promise<string>;
 }

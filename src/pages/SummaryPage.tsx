@@ -1,19 +1,17 @@
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useData } from '@/data/DataProvider';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useNight } from '@/data/useNight';
+import { useOldStandings } from '@/data/useOldStandings';
 import { nightWinners } from '@/domain/scoring';
 import { Divider } from '@/components/Divider';
 import { DachshundBar, Trophy } from '@/components/art/Dachshund';
 import { Leaderboard } from '@/components/Leaderboard';
 import { GameList } from '@/components/GameList';
-import { DeleteNightButton } from '@/components/DeleteNightButton';
+import { EditNightLink } from '@/components/EditNightLink';
 
 export default function SummaryPage() {
   const { id } = useParams();
   const data = useNight(id);
-  const { reopenNight } = useData();
-  const navigate = useNavigate();
-  const from: Record<string, number> | undefined = useLocation().state?.from;
+  const { from, played } = useOldStandings();
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
   const winners = nightWinners(ranked);
@@ -31,18 +29,12 @@ export default function SummaryPage() {
       </div>
       <Divider />
       <h2 className="mb-4 text-3xl font-bold">Final standings</h2>
-      <Leaderboard ranked={ranked} from={from} />
+      <Leaderboard ranked={ranked} from={from} onPlayed={played} />
       <h2 className="mb-4 mt-8 text-3xl font-bold">Games played</h2>
       <div className="max-w-[900px]"><GameList games={games} players={players} names={names} fromSummary /></div>
       <div className="mt-8 flex items-center gap-4">
         <Link to="/" className="btn">Back home</Link>
-        <Link to={`/night/${night.id}/edit`} className="btn btn-alt">Edit night</Link>
-        {night.endedAt && (
-          <button className="btn btn-alt" onClick={async () => { await reopenNight(night.id); navigate(`/night/${night.id}`); }}>
-            Reopen night
-          </button>
-        )}
-        <DeleteNightButton nightId={night.id} redirectTo="/" />
+        <EditNightLink nightId={night.id} nightName={night.name} className="size-9" />
       </div>
     </>
   );

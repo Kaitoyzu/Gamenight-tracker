@@ -6,14 +6,20 @@ interface Props {
   ranked: RankedPlayer[];
   /** Points before a change made on another screen; the board starts there and moves to `ranked`. */
   from?: Record<string, number>;
+  /** Called once the move from `from` has played. */
+  onPlayed?(): void;
 }
 
+const SETTLE_MS = 250; // old standings stay this long before moving
+const MOVE_MS = 500; // length of the move
+
 /** Large, table-readable leaderboard: every player is a dachshund, the longest one leads. */
-export function Leaderboard({ ranked, from }: Props) {
+export function Leaderboard({ ranked, from, onPlayed }: Props) {
   const [settled, setSettled] = useState(!from);
   useEffect(() => {
-    const t = setTimeout(() => setSettled(true), 250);
-    return () => clearTimeout(t);
+    const t = setTimeout(() => setSettled(true), SETTLE_MS);
+    const done = from && onPlayed ? setTimeout(onPlayed, SETTLE_MS + MOVE_MS) : undefined;
+    return () => { clearTimeout(t); clearTimeout(done); };
   }, []);
   const shown = settled || !from
     ? ranked
@@ -28,7 +34,7 @@ export function Leaderboard({ ranked, from }: Props) {
       const before = tops.current.get(id);
       const top = el.offsetTop;
       if (before !== undefined && before !== top) {
-        el.animate([{ transform: `translateY(${before - top}px)` }, { transform: 'none' }], { duration: 500, easing: 'ease' });
+        el.animate([{ transform: `translateY(${before - top}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: 'ease' });
       }
       tops.current.set(id, top);
     });

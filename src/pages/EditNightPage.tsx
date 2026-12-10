@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
-import { playersWithScores, toDayString, withDay } from '@/domain/nightEdit';
+import { playersWithScores, runningNight, toDayString, withDay } from '@/domain/nightEdit';
 import type { Player } from '@/domain/types';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DeleteNightButton } from '@/components/DeleteNightButton';
@@ -18,13 +18,15 @@ export default function EditNightPage() {
 }
 
 function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useNight>>) {
-  const { updateNight, reopenNight } = useData();
+  const { snapshot, updateNight, reopenNight } = useData();
+  const blocked = !!runningNight(snapshot.nights, night.id); // only one night in progress at a time
   const navigate = useNavigate();
   const [form, setForm] = useState<NightFormValue>({
     name: night.name, location: night.location, players: players.map((p) => p.name), day: toDayString(night.date),
   });
   const [confirming, setConfirming] = useState<Player[] | null>(null);
-  const back = night.endedAt ? `/night/${night.id}/summary` : `/night/${night.id}`;
+  // After saving: a running night goes back to its screen, a finished one back home.
+  const back = night.endedAt ? '/' : `/night/${night.id}`;
 
   const kept = (p: Player) => form.players.some((n) => n.trim().toLowerCase() === p.name.toLowerCase());
   const scored = new Set(playersWithScores(night.playerIds, games));
@@ -48,7 +50,7 @@ function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useN
       <Divider />
       <NightForm value={form} onChange={setForm} autoFocusPlayers={false} />
       <div className="mt-8 flex items-center gap-4">
-        <Link to={back} className="btn btn-alt">Cancel</Link>
+        <Link to="/" className="btn btn-alt">Cancel</Link>
         <button className="btn" disabled={form.players.length < 2 || !form.day} onClick={trySave}>Save changes</button>
         {form.players.length < 2 && <span className="opacity-75">A night needs at least two players.</span>}
         {form.players.length >= 2 && losingScores.length > 0 && (
@@ -58,13 +60,17 @@ function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useN
       <Divider />
       <div className="flex items-center gap-4">
         {night.endedAt && (
-          <button className="btn btn-alt" onClick={async () => { await reopenNight(night.id); navigate(`/night/${night.id}`); }}>
+          <button className="btn btn-alt" disabled={blocked} onClick={async () => { await reopenNight(night.id); navigate(`/night/${night.id}`); }}>
             Reopen night
           </button>
         )}
         <DeleteNightButton nightId={night.id} redirectTo="/" />
         <span className="opacity-75">
-          {night.endedAt ? 'Reopening lets you add games again.' : 'This night is still running.'}
+          {!night.endedAt
+            ? 'This night is still running.'
+            : blocked
+              ? <b>There is still a night in progress, finish it to reopen this one.</b>
+              : 'Reopening lets you add games again.'}
         </span>
       </div>
       <ConfirmDialog

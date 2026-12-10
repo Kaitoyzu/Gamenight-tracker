@@ -1,5 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LocalStorageRepository } from './localStorageRepository';
+import { LOCAL_STORAGE_KEY, LocalStorageRepository } from './localStorageRepository';
+
+describe('LocalStorageRepository', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives nights stored before the game pool an empty one', async () => {
+    const old = { id: 'n', name: '', location: '', date: 1, playerIds: [] };
+    const raw = JSON.stringify({ version: 1, data: { nights: [old] } });
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k === LOCAL_STORAGE_KEY ? raw : null), setItem: () => {} });
+    expect((await new LocalStorageRepository().load()).nights).toEqual([{ ...old, gamePoolIds: [] }]);
+  });
+});
 
 describe('LocalStorageRepository deletes', () => {
   let store: Record<string, string>;
@@ -12,7 +23,7 @@ describe('LocalStorageRepository deletes', () => {
   const seed = async (repo: LocalStorageRepository) => {
     await repo.savePlayer({ id: 'p', name: 'Anna' });
     await repo.saveBoardGame({ id: 'bg', name: 'Catan' });
-    for (const id of ['n1', 'n2']) await repo.saveNight({ id, name: id, location: '', date: 1, playerIds: ['p'] });
+    for (const id of ['n1', 'n2']) await repo.saveNight({ id, name: id, location: '', date: 1, playerIds: ['p'], gamePoolIds: [] });
     await repo.saveGame({ id: 'g1', nightId: 'n1', boardGameId: 'bg', playedAt: 1, scores: { p: 1 } });
     await repo.saveGame({ id: 'g2', nightId: 'n1', boardGameId: 'bg', playedAt: 2, scores: { p: 2 } });
     await repo.saveGame({ id: 'g3', nightId: 'n2', boardGameId: 'bg', playedAt: 3, scores: { p: 3 } });

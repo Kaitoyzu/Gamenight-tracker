@@ -43,6 +43,14 @@ export function applyPlayerChange(games: GamePlayed[], before: string[], after: 
   return next.filter((g, i) => g !== games[i]);
 }
 
+/**
+ * The night in progress, if any; `except` leaves one night out (the one being reopened).
+ * Only one night may be in progress at a time: starting or reopening another one is blocked.
+ */
+export function runningNight(nights: Night[], except?: string): Night | undefined {
+  return nights.find((n) => !n.endedAt && n.id !== except);
+}
+
 /** Clears `endedAt` so games can be added again. */
 export function reopen(night: Night): Night {
   const { endedAt: _endedAt, ...rest } = night;

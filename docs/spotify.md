@@ -3,6 +3,14 @@
 Issue [#11](https://github.com/Kaitoyzu/Gamenight-tracker/issues/11). Sources checked 2026-12-08. Spotify
 changes these rules often, so re-check them before building.
 
+## Status (2026-12-10)
+
+- Research done, recommendation below. Implementation is not started: [#24](https://github.com/Kaitoyzu/Gamenight-tracker/issues/24).
+- The placeholder "now playing" strip (`src/components/NowPlayingStrip.tsx`) was **removed** from the night
+  screen. #24 has to add the strip back to `src/pages/NightPage.tsx`; nothing else depends on it.
+- The app now runs on the laptop at `http://127.0.0.1:8080` (see the README), which Spotify accepts as a
+  redirect URI. Moving to a server later needs HTTPS (see [Redirect URI](#redirect-uri)).
+
 ## Recommendation: GO, as a small optional feature
 
 The strip only needs **one** Spotify account (the one playing the music), so the strict limits on
@@ -56,8 +64,9 @@ What this means for us:
 | `http://<home-server>:8080` over the LAN | **No** |
 | `https://<name>` through a reverse proxy | Yes |
 
-The LAN case matters because the Docker Compose setup proposed in
-[PR #18](https://github.com/Kaitoyzu/Gamenight-tracker/pull/18) serves plain HTTP on the host. Besides the
+The LAN case matters for the Docker Compose setup from
+[PR #18](https://github.com/Kaitoyzu/Gamenight-tracker/pull/18). On the laptop it binds to `127.0.0.1:8080`
+by default, which works; once it is served to the network (`APP_BIND=0.0.0.0`) it is plain HTTP. Besides the
 redirect rule, browsers only offer `crypto.subtle` (needed for the PKCE challenge) in a
 [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts). A server install
 therefore needs HTTPS (for example Caddy or Tailscale Serve). In development, check that Vite actually
@@ -158,12 +167,38 @@ app, and PR #18's API has no accounts.
 | Dashboard app, redirect URI, allowlist | 1 hour |
 | PKCE login, callback, token refresh, disconnect | 1 day |
 | Polling hook and state mapping, with tests | 0.5 day |
-| `NowPlayingStrip` states and attribution | 0.5 day |
+| Now-playing strip on the night screen (re-add it, see [Status](#status-2026-12-10)), states and attribution | 0.5 day |
 | Manual testing with a real account | 0.5 day |
 | HTTPS, only if the app is served from the home server | 0.5 day |
 
 1. Answer the conditions above (who has Premium, how the laptop opens the app).
 2. Implement [#24](https://github.com/Kaitoyzu/Gamenight-tracker/issues/24).
+
+### Implementation checklist (copied from #24)
+
+Before starting (human steps):
+- Confirm that the owner of the Spotify developer app has Premium.
+- Decide how the table laptop opens the app: `http://127.0.0.1:<port>` or HTTPS, never a plain LAN address.
+- Create the app in the Spotify developer dashboard, register the exact redirect URI(s), e.g.
+  `http://127.0.0.1:8080/callback`, and add the account that plays the music to the allowlist.
+- Provide the Client ID as `VITE_SPOTIFY_CLIENT_ID` (a public value; there is no client secret).
+
+Scope:
+- `src/spotify/`: PKCE login with `state` check, `/callback` handling, token storage and refresh, disconnect.
+  Scope `user-read-currently-playing` only.
+- Polling hook: every 10 s plus once just after the track should end, paused while the tab is hidden,
+  honours `Retry-After`.
+- Now-playing strip on the night screen: connect and disconnect, title and artists, link to the track,
+  black Spotify logo, no artwork.
+- Fallback states: not configured, not connected, nothing playing or paused, ad, local file, podcast,
+  offline or error, authorization expired.
+- Tests for mapping API responses to strip states and for token refresh.
+
+Done when:
+- Connect, see the current track change, disconnect (removes all tokens).
+- Every fallback state renders; the rest of the night screen works without Spotify.
+- No track data or tokens are saved to the `Repository`, the database or the JSON export.
+- Manually checked: ad, local file, nothing playing, private session.
 
 No proof of concept was built and no live API calls were made: both need a Spotify developer app and a
 Premium account. The edge cases marked "expect" or "assume" need checking during implementation.

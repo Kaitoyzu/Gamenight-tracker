@@ -8,7 +8,6 @@ import { Divider } from '@/components/Divider';
 import { EmptyState } from '@/components/EmptyState';
 import { Leaderboard } from '@/components/Leaderboard';
 import { GameList } from '@/components/GameList';
-import { NowPlayingStrip } from '@/components/NowPlayingStrip';
 import { EditNightLink } from '@/components/EditNightLink';
 import { GamePoolEditor } from '@/components/GamePoolEditor';
 import { GameWheelDialog } from '@/components/GameWheelDialog';
@@ -94,7 +93,6 @@ export default function NightPage() {
           )}
         </div>
       </div>
-      <NowPlayingStrip />
       {spinning && !night.endedAt && (
         <GameWheelDialog
           games={open.map((boardGameId) => ({ key: boardGameId, label: names[boardGameId] }))}

@@ -106,6 +106,12 @@ server/       Node API over Postgres (no framework), migrations/ with numbered S
 docs/           Concept, design guidelines, future functionality, adr/ (decisions).
 ```
 
+## Editing results
+Every result can be edited or deleted from the game list, also on finished nights; standings and
+winner are derived from the results, so they follow. Changing the game name moves that result to the
+board game with that name (created if new) and never renames one for other nights. Board games that
+no result uses any more are kept on purpose: they feed the name suggestions.
+
 ## Design rules (see docs/design-guidelines.md)
 Exactly three colors: white background, black text, brown for highlights. This is enforced in
 `src/index.css`: the default Tailwind palette is removed, only `white`, `ink`, `brown`, `tint` and

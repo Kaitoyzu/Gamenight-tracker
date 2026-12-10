@@ -1,24 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { Divider } from '@/components/Divider';
 import { TeamWheelDialog } from '@/components/TeamWheelDialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { MAX_SCORE, MAX_TEXT_LENGTH, parseScore } from '@/domain/limits';
 import { knownPoolIds, quickPicks, sameName, suggestedNames } from '@/domain/pool';
 
-/** Mouse + keyboard scoring: number fields, Tab/Enter to move on, big +/- buttons. */
+/**
+ * Mouse + keyboard scoring: number fields, Tab/Enter to move on, big +/- buttons.
+ * With a `gameId` in the route it edits that result instead of adding one.
+ */
 export default function AddResultPage() {
-  const { id } = useParams();
+  const { id, gameId } = useParams();
   const data = useNight(id);
-  const { snapshot, addGame } = useData();
+  const { snapshot, addGame, updateGame, deleteGame } = useData();
   const navigate = useNavigate();
+  const [query] = useSearchParams();
+  const editing = data?.games.find((g) => g.id === gameId);
   // The game wheel passes the id of its winner along in the navigation state.
   const wheelPick = (useLocation().state as { boardGameId?: string } | null)?.boardGameId;
   const prefill = snapshot.boardGames.find((b) => b.id === wheelPick)?.name ?? '';
-  const [gameName, setGameName] = useState(prefill);
-  const [scores, setScores] = useState<Record<string, string>>({});
+  const [gameName, setGameName] = useState(() => (editing && data?.names[editing.boardGameId]) || prefill);
+  const [scores, setScores] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(editing?.scores ?? {}).map(([pid, n]) => [pid, String(n)])),
+  );
   const [makingTeams, setMakingTeams] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [teamOf, setTeamOf] = useState<Record<string, number>>({}); // playerId -> team number, only shown
   const gameRef = useRef<HTMLInputElement>(null);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -29,7 +38,9 @@ export default function AddResultPage() {
     first?.select();
   }, []);
   if (!data) return <Navigate to="/" replace />;
-  const { night, players, games, names } = data;
+  const { night, players, games, names, ranked } = data;
+  const back = `/night/${night.id}${gameId && query.get('from') === 'summary' ? '/summary' : ''}`;
+  if (gameId && !editing) return <Navigate to={back} replace />;
   const picks = quickPicks(knownPoolIds(night.gamePoolIds, snapshot.boardGames), games);
 
   const num = (pid: string) => parseScore(scores[pid] ?? '0');
@@ -39,8 +50,14 @@ export default function AddResultPage() {
     setScores((s) => ({ ...s, [pid]: Math.abs(parseInt(text, 10)) > MAX_SCORE ? String(parseScore(text)) : text }));
   const save = async () => {
     if (!gameName.trim()) return gameRef.current?.focus();
-    await addGame(night.id, gameName, Object.fromEntries(players.map((p) => [p.id, num(p.id)])));
-    navigate(`/night/${night.id}`);
+    const points = Object.fromEntries(players.map((p) => [p.id, num(p.id)]));
+    if (!editing) {
+      await addGame(night.id, gameName, points);
+      return navigate(back);
+    }
+    const from = Object.fromEntries(ranked.map((r) => [r.player.id, r.points]));
+    await updateGame(editing.id, gameName, points);
+    navigate(back, { state: { from } });
   };
   const focusInput = (i: number) => { inputs.current[i]?.focus(); inputs.current[i]?.select(); };
 
@@ -48,7 +65,7 @@ export default function AddResultPage() {
     <>
       <div className="flex items-center gap-4">
         <div className="flex-1">
-          <h1 className="mb-3 text-6xl">Add game result</h1>
+          <h1 className="mb-3 text-6xl">{editing ? 'Edit game result' : 'Add game result'}</h1>
           <p className="text-xl">Pick the game, then set points per player. Tab or Enter moves on.</p>
         </div>
         <button type="button" className="btn btn-alt" onClick={() => setMakingTeams(true)}>Make teams</button>
@@ -107,9 +124,35 @@ export default function AddResultPage() {
         ))}
       </div>
       <div className="mt-8 flex gap-4">
-        <Link to={`/night/${night.id}`} className="btn btn-alt">Cancel</Link>
-        <button className="btn" onClick={save}>Save result</button>
+        <Link to={back} className="btn btn-alt">Cancel</Link>
+        <button className="btn" onClick={save}>{editing ? 'Save changes' : 'Save result'}</button>
       </div>
+      {editing && (
+        <>
+          <Divider />
+          <button className="btn btn-danger-alt" onClick={() => setDeleting(true)}>Delete result</button>
+          <ConfirmDialog
+            open={deleting}
+            title="Delete this result?"
+            confirmLabel="Delete result"
+            onCancel={() => setDeleting(false)}
+            onConfirm={async () => {
+              // Leave first: without the result this screen would bounce back on its own.
+              // The leaderboard then moves from the old standings, like after an edit.
+              const from = Object.fromEntries(ranked.map((r) => [r.player.id, r.points]));
+              setDeleting(false);
+              navigate(back, { replace: true, state: { from } });
+              await deleteGame(editing.id);
+            }}
+          >
+            <p>
+              The result of <b>{names[editing.boardGameId] ?? 'this game'}</b> (
+              {players.map((p) => `${p.name} ${editing.scores[p.id] ?? 0}`).join(' · ')}) will be deleted and the
+              standings recalculated. This cannot be undone.
+            </p>
+          </ConfirmDialog>
+        </>
+      )}
       {makingTeams && (
         <TeamWheelDialog
           players={players}

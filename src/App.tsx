@@ -18,6 +18,7 @@ export default function App() {
           <Route path="/night/:id" element={<NightPage />} />
           <Route path="/night/:id/edit" element={<EditNightPage />} />
           <Route path="/night/:id/add" element={<AddResultPage />} />
+          <Route path="/night/:id/game/:gameId/edit" element={<AddResultPage key="edit" />} />
           <Route path="/night/:id/summary" element={<SummaryPage />} />
           {/* later: <Route path="/profile/:playerId" element={<ProfilePage />} /> */}
           <Route path="*" element={<Navigate to="/" replace />} />

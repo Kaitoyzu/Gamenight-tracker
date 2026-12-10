@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { emptySnapshot, type Night, type Player, type Snapshot } from '@/domain/types';
+import { emptySnapshot, type BoardGame, type Night, type Player, type Snapshot } from '@/domain/types';
 import { resolveBoardGames, sameName } from '@/domain/pool';
 import { applyPlayerChange, reopen, runningNight } from '@/domain/nightEdit';
+import { editGame, findBoardGame } from '@/domain/gameEdit';
 import { repository, sync, type SyncState } from '@/storage';
 import { newId } from '@/lib/id';
 import { LoadingState } from '@/components/LoadingState';
@@ -20,6 +21,9 @@ interface DataApi {
   addToPool(nightId: string, gameName: string): Promise<void>;
   removeFromPool(nightId: string, boardGameId: string): Promise<void>;
   addGame(nightId: string, gameName: string, scores: Record<string, number>): Promise<void>;
+  /** Corrects a result. A new game name points it to another board game; nothing is renamed. */
+  updateGame(gameId: string, gameName: string, scores: Record<string, number>): Promise<void>;
+  deleteGame(gameId: string): Promise<void>;
   finishNight(nightId: string): Promise<void>;
   /** Saves edited night details. Removed players lose their scores, added players get 0 in existing games. */
   updateNight(nightId: string, input: NightInput): Promise<void>;
@@ -76,6 +80,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return { players, playerIds };
   };
 
+  /** The board game for a typed name, created if unknown. */
+  const resolveBoardGame = async (name: string, currentId?: string) => {
+    const known = findBoardGame(ref.current.boardGames, name, currentId);
+    if (known) return { boardGame: known, boardGames: ref.current.boardGames };
+    const boardGame: BoardGame = { id: newId(), name: name.trim() };
+    await repository.saveBoardGame(boardGame);
+    return { boardGame, boardGames: [...ref.current.boardGames, boardGame] };
+  };
+
   const api: DataApi = {
     snapshot,
     async startNight({ name, location, playerNames, poolNames }) {
@@ -97,6 +110,20 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const game = { id: newId(), nightId, boardGameId, playedAt: Date.now(), scores };
       await repository.saveGame(game);
       commit({ ...s, boardGames: [...s.boardGames, ...created], games: [...s.games, game] });
+    },
+    async updateGame(gameId, gameName, scores) {
+      const old = ref.current.games.find((g) => g.id === gameId);
+      if (!old) return;
+      const { boardGame, boardGames } = await resolveBoardGame(gameName, old.boardGameId);
+      const game = editGame(old, boardGame.id, scores);
+      await repository.saveGame(game);
+      const s = ref.current;
+      commit({ ...s, boardGames, games: s.games.map((g) => (g.id === gameId ? game : g)) });
+    },
+    async deleteGame(gameId) {
+      await repository.deleteGame(gameId);
+      const s = ref.current;
+      commit({ ...s, games: s.games.filter((g) => g.id !== gameId) });
     },
     async addToPool(nightId, gameName) {
       const { ids: [boardGameId], created } = resolveBoardGames(ref.current.boardGames, [gameName], newId);

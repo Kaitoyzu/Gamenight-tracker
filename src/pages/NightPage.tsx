@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
+import { useOldStandings } from '@/data/useOldStandings';
 import { useNight } from '@/data/useNight';
 import { rankPlayers } from '@/domain/scoring';
 import { Divider } from '@/components/Divider';
@@ -20,6 +21,7 @@ export default function NightPage() {
   const data = useNight(id);
   const { snapshot, finishNight, addToPool, removeFromPool } = useData();
   const navigate = useNavigate();
+  const { from, played } = useOldStandings();
   const [spinning, setSpinning] = useState(false);
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
@@ -45,7 +47,7 @@ export default function NightPage() {
         <Link to={`/night/${night.id}/add`} className="btn">+ Add game result</Link>
       </div>
       <Divider />
-      {games.length ? <Leaderboard ranked={ranked} /> : <EmptyState />}
+      {games.length ? <Leaderboard ranked={ranked} from={from} onPlayed={played} /> : <EmptyState />}
       <div className="grid grid-cols-[1.4fr_1fr] gap-12">
         <div>
           <h2 className="mb-4 text-3xl font-bold">Games tonight</h2>

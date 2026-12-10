@@ -50,6 +50,35 @@ Layout notes for a laptop / designated screen:
 - Wide screens suit the horizontal dachshund bars well; use the full width.
 
 
+Behaviour rules (decided in the review of PRs #18-#26, December 2026):
+- One night in progress at a time. Starting a new night or reopening a finished
+  one is blocked while another runs: "There is still a night in progress, finish
+  it to start a new one."
+- Editing: a faded pencil opens the edit screen of a night or a result. Deleting
+  (night or result) and reopening a night happen only on those edit screens.
+  Cancel on the edit-night screen goes home; saving goes back to a running night,
+  or home for a finished one.
+- Results of a finished night are not edited from the summary; reopen the night
+  first (issue #30).
+- Game pool: the wheel needs at least 2 unplayed games. With 1 left the button
+  becomes "Play last game" (straight to the result screen, no wheel); with none
+  left it reads "No games left :(". Pool entries whose game is missing show as
+  "Unknown game" and are never spun or picked. Played games stay in the pool
+  (issue #27).
+- Teams: "Make teams" lives on the add-result screen. At least 3 players and at
+  most players - 1 teams (no all-singles split). Names sit on the wheel in a
+  shuffled order, so the next stop cannot be predicted. Teams are shown as a
+  "Team N" tag behind each name and never stored.
+- Input limits: names, locations and game names up to 500 characters, scores
+  between -1,000,000,000 and 1,000,000,000 (src/domain/limits.ts, shared with
+  the server).
+- Saving: changes the server refuses are listed in the status banner with the
+  reason; "Retry now" sends them again, "Discard" drops them. The changes behind
+  them are still saved.
+- Hosting: laptop first (npm start / npm stop start and stop app and database
+  together, app on http://127.0.0.1:8080). A server later needs authentication
+  in front and HTTPS (README).
+
 4. DESIGN GUIDELINES
 --------------------
 Fixed rules:

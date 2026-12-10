@@ -28,6 +28,14 @@ npm stop    # stops both; all data is kept
 The database only runs while the app runs: `npm start` starts both, `npm stop` stops both, and
 nothing starts on its own after a reboot. The app is only reachable from this laptop.
 
+**Changing the database password later:** Postgres only reads `POSTGRES_PASSWORD` when the database
+volume is first created; changing `.env` afterwards does not change it. With real data, change it inside
+the database and then in `.env` (`POSTGRES_PASSWORD` and `DATABASE_URL`), then `npm stop && npm start`:
+```bash
+docker compose exec db psql -U gamenight -d gamenight -c "ALTER USER gamenight PASSWORD 'new-password';"
+```
+Use a strong password before moving to a server.
+
 > **Never run `docker compose down -v`.** The `-v` deletes the database volume, i.e. all nights
 > and scores. `npm stop` (or `docker compose down` without `-v`) keeps the data.
 

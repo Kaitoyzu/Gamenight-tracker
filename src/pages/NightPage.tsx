@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useOldStandings } from '@/data/useOldStandings';
 import { useNight } from '@/data/useNight';
+import { useButtonNavigate } from '@/lib/press';
 import { rankPlayers } from '@/domain/scoring';
+import { ButtonLink } from '@/components/ButtonLink';
 import { Divider } from '@/components/Divider';
 import { EmptyState } from '@/components/EmptyState';
 import { Leaderboard } from '@/components/Leaderboard';
@@ -19,7 +21,7 @@ export default function NightPage() {
   const { id } = useParams();
   const data = useNight(id);
   const { snapshot, finishNight, addToPool, removeFromPool } = useData();
-  const navigate = useNavigate();
+  const navigate = useButtonNavigate();
   const { from, played } = useOldStandings();
   const [spinning, setSpinning] = useState(false);
   if (!data) return <Navigate to="/" replace />;
@@ -43,7 +45,7 @@ export default function NightPage() {
         <button className="btn btn-alt" disabled={!games.length} onClick={async () => { await finishNight(night.id); navigate(`/night/${night.id}/summary`); }}>
           Finish night
         </button>
-        <Link to={`/night/${night.id}/add`} className="btn">+ Add game result</Link>
+        <ButtonLink to={`/night/${night.id}/add`} className="btn">+ Add game result</ButtonLink>
       </div>
       <Divider />
       {games.length ? <Leaderboard ranked={ranked} from={from} onPlayed={played} /> : <EmptyState />}

@@ -55,7 +55,7 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
           {players.map((p, i) => (
             <span key={p} className="inline-flex items-center gap-2.5 rounded-box border-[3px] border-ink bg-tint py-2 pl-[18px] pr-2 text-xl font-bold">
               {p}
-              <button aria-label={`Remove ${p}`} className="size-7 cursor-pointer rounded-full bg-ink text-white" onClick={() => set({ players: players.filter((_, j) => j !== i) })}>×</button>
+              <button aria-label={`Remove ${p}`} className="btn-remove" onClick={() => set({ players: players.filter((_, j) => j !== i) })}>×</button>
             </span>
           ))}
         </div>

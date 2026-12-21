@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
+import { useButtonNavigate } from '@/lib/press';
 import { ConfirmDialog } from './ConfirmDialog';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 /** "Delete night" with an in-app confirmation naming the night and the games that will be lost. */
 export function DeleteNightButton({ nightId, className = 'btn btn-danger-alt', redirectTo }: Props) {
   const { snapshot, deleteNight } = useData();
-  const navigate = useNavigate();
+  const navigate = useButtonNavigate();
   const [open, setOpen] = useState(false);
   const night = snapshot.nights.find((n) => n.id === nightId);
   if (!night) return null;
@@ -29,8 +29,9 @@ export function DeleteNightButton({ nightId, className = 'btn btn-danger-alt', r
         confirmLabel="Delete night"
         onCancel={() => setOpen(false)}
         onConfirm={async () => {
-          if (redirectTo) navigate(redirectTo, { replace: true });
+          // Leave first (after the button sprang back), then delete.
           setOpen(false);
+          if (redirectTo) await navigate(redirectTo, { replace: true });
           await deleteNight(nightId);
         }}
       >

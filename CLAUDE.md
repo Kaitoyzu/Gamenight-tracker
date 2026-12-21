@@ -11,4 +11,6 @@
 - Schema changes: new numbered SQL file in `server/migrations/`, never edit an applied one.
 - Without a database: `VITE_STORAGE=local` in `.env` uses the old localStorage repository.
 - New dachshund art goes into `src/components/art/Dachshund.tsx`, simple line art, black outline, brown fill.
+- Buttons press like keys (`.btn`, `src/lib/press.ts`). Anything a button triggers waits for the spring-back:
+  pop-ups use `useModalDialog`, screen changes use `ButtonLink` / `useButtonNavigate` (both in `src/`).
 - Before finishing a change: `npm run typecheck && npm test && npm run build`.

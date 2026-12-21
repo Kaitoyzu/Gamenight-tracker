@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
 /* The 3-color rule is enforced here: the default Tailwind palette is removed.
-   Only white, ink (black text) and brown (+ two tints of the brown) exist. */
+   Only white, ink (black text) and brown (+ two tints and a dark shade of the brown) exist.
+   Brick red for delete buttons is on trial (issue #5) and not in the guidelines yet. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -9,6 +10,10 @@
   --color-brown: #8a5a2b;
   --color-tint: #efe8e1; /* brown at ~14% */
   --color-tint-strong: #ceb9a6; /* brown at ~42% */
+  --color-espresso: #4e3218; /* dark brown: hover of primary buttons */
+  --color-danger: #a33b2b; /* brick red, on trial: delete buttons */
+  --color-danger-strong: #84291d; /* hover of the red delete button */
+  --color-danger-tint: #f6e1dc; /* hover of the white delete button */
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   /* One corner radius for every box, button and chip (`rounded-box`). Change it here only.
      Circles (avatar, × buttons) stay `rounded-full`; the dachshund art keeps its own curves. */
@@ -22,16 +27,62 @@
 }
 
 @layer components {
-  .btn { @apply inline-block cursor-pointer rounded-box border-[3px] border-ink bg-brown px-7 py-4 text-center text-[22px] font-bold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40; }
-  .btn-alt { @apply bg-white text-ink hover:bg-tint; }
-  /* Destructive actions: no extra color, they are told apart by black weight. */
-  .btn-danger { @apply bg-ink text-white hover:bg-white hover:text-ink; }
-  .btn-danger-alt { @apply bg-white font-extrabold text-ink hover:bg-ink hover:text-white; }
-  .btn-sm { @apply px-4 py-2 text-base; }
+  /* Buttons, one system for the whole app (issue #5):
+     .btn           primary: brown face, white text
+     .btn-alt       secondary: white face, black text
+     .btn-danger    destructive confirm (red face), .btn-danger-alt destructive start (white face, red text)
+     .btn-step      add to .btn .btn-alt for a square −/+ button
+     Built like a key: the face (::after, outline + color) sits on a solid black shadow (::before),
+     both behind the label. Two layers instead of box-shadow, which leaves a light seam in the
+     rounded corners. A press (`.is-pressed`, set by src/lib/press.ts so that a quick tap is
+     visible too) moves the face into the shadow at once; releasing springs it back.
+     Variants only set the --btn-* variables. Disabled (also aria-disabled, e.g. the wheel while
+     spinning) is faded but keeps its shadow, and does not react to hover or clicks. */
+  .btn {
+    --btn-depth: 3px;
+    --btn-face: var(--color-brown);
+    --btn-text: var(--color-white);
+    --btn-hover-face: var(--color-espresso); /* --btn-hover-text: optional, defaults to --btn-text */
+    --btn-release: 220ms cubic-bezier(0.34, 1.56, 0.64, 1); /* slight overshoot, like a spring; RELEASE_MS in press.ts */
+    @apply relative isolate inline-block cursor-pointer rounded-box border-2 border-transparent px-6 py-3.5 text-center text-xl font-bold outline-none;
+    color: var(--btn-text);
+    transition: translate var(--btn-release), color 150ms ease;
+  }
+  .btn::before, .btn::after {
+    content: '';
+    position: absolute;
+    inset: -2px; /* over the transparent border, so the button keeps its size */
+    z-index: -1;
+    border-radius: var(--radius-box);
+  }
+  .btn::before { background: var(--color-ink); translate: var(--btn-depth) var(--btn-depth); transition: translate var(--btn-release); }
+  .btn::after { border: 2px solid var(--color-ink); background: var(--btn-face); transition: background-color 150ms ease; }
+  .btn:focus-visible { @apply ring-4 ring-tint-strong; }
+  .btn:is(:disabled, [aria-disabled='true']) { @apply cursor-not-allowed opacity-40; }
+  .btn:not(:disabled, [aria-disabled='true']):hover { --btn-face: var(--btn-hover-face); color: var(--btn-hover-text, var(--btn-text)); }
+  /* Pressed: the face moves into the shadow, the shadow moves back by the same amount and stays put.
+     Not tied to :disabled, so a button disabled by its own click (Spin) still springs back. */
+  .btn.is-pressed { translate: var(--btn-depth) var(--btn-depth); transition: translate 60ms ease-out, color 150ms ease; }
+  .btn.is-pressed::before { translate: 0 0; transition: translate 60ms ease-out; }
+  .btn-alt { --btn-face: var(--color-white); --btn-text: var(--color-ink); --btn-hover-face: var(--color-tint); }
+  .btn-danger { --btn-face: var(--color-danger); --btn-text: var(--color-white); --btn-hover-face: var(--color-danger-strong); }
+  .btn-danger-alt { --btn-face: var(--color-white); --btn-text: var(--color-danger); --btn-hover-face: var(--color-danger-tint); }
+  .btn-step { @apply inline-grid size-17 shrink-0 place-items-center p-0 text-4xl leading-none font-extrabold; }
+  /* Small round × that removes a chip (players, game pool). A circle on purpose, no shadow. */
+  .btn-remove { @apply size-7 shrink-0 cursor-pointer rounded-full bg-ink leading-none text-white outline-none hover:bg-brown focus-visible:ring-4 focus-visible:ring-tint-strong; }
   .field { @apply w-full rounded-box border-[3px] border-ink bg-white px-4 py-3.5 text-[22px] outline-none focus:ring-4 focus:ring-tint-strong; }
   .card { @apply mb-3.5 flex cursor-pointer items-center gap-5 rounded-box border-[3px] border-ink bg-white px-6 py-5 hover:bg-tint; }
   .tag { @apply rounded-box border-2 border-brown px-3 py-0.5 text-[15px] font-bold text-brown; }
   .label { @apply mb-1.5 block text-lg font-bold; }
+}
+
+/* Number field without the browser's up/down spinner arrows (issue #9). Opt-in per field;
+   typing and the ArrowUp/ArrowDown keys still work. */
+@utility no-spinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 }
 
 /* Stretching dachshund: tail + body (flexes with points) + head. */

@@ -1,4 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { afterRelease } from '@/lib/press';
+import { useModalDialog } from './useModalDialog';
 
 interface Props {
   open: boolean;
@@ -7,30 +9,19 @@ interface Props {
   confirmLabel: string;
   onConfirm(): void | Promise<void>;
   onCancel(): void;
-  /** Destructive actions get the solid black button instead of the brown one. */
+  /** Destructive actions get the red delete button instead of the brown one. */
   destructive?: boolean;
 }
 
 /**
  * Modal confirmation in the app's own style (native <dialog>: focus is trapped, Esc cancels).
  * Focus starts on Cancel so Enter never destroys anything by accident, and goes back to the
- * element that opened the dialog when it closes.
+ * element that opened the dialog when it closes. Opening and closing wait for the pressed
+ * button to spring back (useModalDialog).
  */
 export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, onCancel, destructive = true }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d || !open) return;
-    const opener = document.activeElement as HTMLElement | null;
-    if (!d.open) d.showModal();
-    cancelRef.current?.focus();
-    return () => {
-      if (d.open) d.close();
-      if (opener?.isConnected) opener.focus();
-    };
-  }, [open]);
+  const { ref } = useModalDialog({ open, onOpen: () => cancelRef.current?.focus() });
 
   return (
     <dialog
@@ -45,8 +36,8 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
           <h2 id="confirm-title" className="mb-3 text-4xl font-extrabold tracking-tight">{title}</h2>
           <div className="text-xl">{children}</div>
           <div className="mt-8 flex justify-end gap-4">
-            <button ref={cancelRef} className="btn btn-alt" onClick={onCancel}>Cancel</button>
-            <button className={destructive ? 'btn btn-danger' : 'btn'} onClick={() => onConfirm()}>{confirmLabel}</button>
+            <button ref={cancelRef} className="btn btn-alt" onClick={() => void afterRelease().then(onCancel)}>Cancel</button>
+            <button className={destructive ? 'btn btn-danger' : 'btn'} onClick={() => void afterRelease().then(onConfirm)}>{confirmLabel}</button>
           </div>
         </>
       )}

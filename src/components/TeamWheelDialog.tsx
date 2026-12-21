@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { assignTeams, maxTeams, revealOrder, shuffle, teamSizes } from '@/domain/teams';
 import type { Player } from '@/domain/types';
 import { cryptoUint32 } from '@/lib/random';
 import { Wheel } from './Wheel';
+import { useModalDialog } from './useModalDialog';
 
 interface Props {
   players: Player[]; // the night's players
@@ -23,7 +24,6 @@ interface Draw {
 
 /** Full-screen "Make teams" tool: choose players and team count, then spin. Nothing is stored. */
 export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [out, setOut] = useState<string[]>([]); // ids of players sitting this one out
   const [wanted, setWanted] = useState(2);
   const [draw, setDraw] = useState<Draw>();
@@ -34,11 +34,12 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
   const done = !!draw && draw.revealed >= draw.order.length;
   const stage = !draw ? 'setup' : done ? 'result' : 'draw';
 
+  // Move the focus along with the stage. On the result it goes to the heading, not to a button,
+  // so that one Enter too many does not throw the teams away.
+  const focusStage = (d: HTMLDialogElement) => d.querySelector<HTMLElement>(stage === 'draw' ? '[data-spin]' : '[data-focus]')?.focus();
+  const { ref: dialog, close } = useModalDialog({ onOpen: focusStage });
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-    // Move the focus along with the stage. On the result it goes to the heading, not to a button,
-    // so that one Enter too many does not throw the teams away.
-    dialog.current?.querySelector<HTMLElement>(stage === 'draw' ? '[data-spin]' : '[data-focus]')?.focus();
+    if (dialog.current?.open) focusStage(dialog.current);
   }, [stage, draw?.round]);
 
   useEffect(() => {
@@ -89,7 +90,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
           {done ? 'Tonight’s teams' : 'Make teams'}
         </h2>
         {/* After the draw, Close moves to the bottom row with the other actions. */}
-        {!done && <button type="button" className="btn btn-alt" onClick={() => dialog.current?.close()}>Close</button>}
+        {!done && <button type="button" className="btn btn-alt" onClick={close}>Close</button>}
       </div>
       <p className="sr-only" aria-live="polite">
         {done ? summary : latest ? `${latest.name} joins Team ${teamOf(latest)}` : ''}
@@ -120,9 +121,9 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
           <div>
             <span className="label" id="team-count">Number of teams</span>
             <div className="flex items-center gap-4" role="group" aria-labelledby="team-count">
-              <button type="button" className="btn btn-alt" aria-label="Fewer teams" disabled={teamCount <= 2} onClick={() => setWanted(teamCount - 1)}>−</button>
+              <button type="button" className="btn btn-alt btn-step" aria-label="Fewer teams" disabled={teamCount <= 2} onClick={() => setWanted(teamCount - 1)}>−</button>
               <output className="w-12 text-center text-4xl font-extrabold">{teamCount}</output>
-              <button type="button" className="btn btn-alt" aria-label="More teams" disabled={teamCount >= maxTeams(taking.length)} onClick={() => setWanted(teamCount + 1)}>+</button>
+              <button type="button" className="btn btn-alt btn-step" aria-label="More teams" disabled={teamCount >= maxTeams(taking.length)} onClick={() => setWanted(teamCount + 1)}>+</button>
               <p className="text-xl" aria-live="polite">
                 {enough ? `${taking.length} players: ${teamSizes(taking.length, teamCount).join(' + ')}` : 'Choose at least three players.'}
               </p>
@@ -156,7 +157,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
           <div className="mt-6 flex justify-center gap-4">
             <button type="button" className="btn btn-alt" onClick={() => setDraw(undefined)}>Restart</button>
             <button type="button" className="btn btn-alt" onClick={start}>Spin again</button>
-            <button type="button" className="btn" onClick={() => dialog.current?.close()}>Close</button>
+            <button type="button" className="btn" onClick={close}>Close</button>
           </div>
         </div>
       )}

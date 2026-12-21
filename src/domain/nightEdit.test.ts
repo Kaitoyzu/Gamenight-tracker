@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   runningNight,
-  addPlayerToGames, applyPlayerChange, diffPlayers, playersWithScores, removePlayerFromGames, reopen, toDayString, withDay,
+  addPlayerToGames, applyPlayerChange, diffPlayers, playersWithScores, removePlayerFromGames, reopen, withDay,
+  formatDay, normalizeDay, parseDay,
 } from './nightEdit';
 import { nightWinners, rankPlayers } from './scoring';
 import type { GamePlayed, Player } from './types';
@@ -54,11 +55,37 @@ describe('night editing', () => {
 
   it('changes the day but keeps the time of day', () => {
     const ts = new Date(2026, 2, 14, 19, 30).getTime();
-    expect(toDayString(ts)).toBe('2026-03-14');
-    const moved = new Date(withDay(ts, '2025-12-31'));
+    const moved = new Date(withDay(ts, '31.12.2025'));
     expect([moved.getFullYear(), moved.getMonth(), moved.getDate(), moved.getHours(), moved.getMinutes()]).toEqual([2025, 11, 31, 19, 30]);
     expect(withDay(ts, '')).toBe(ts);
     expect(withDay(ts, 'nonsense')).toBe(ts);
+    expect(withDay(ts, '2025-12-31')).toBe(ts);
+    expect(withDay(ts, '31.02.2026')).toBe(ts);
+  });
+});
+
+describe('dates as DD.MM.YYYY', () => {
+  it('formats a timestamp with leading zeros and no weekday', () => {
+    expect(formatDay(new Date(2026, 11, 9, 23, 59).getTime())).toBe('09.12.2026');
+    expect(formatDay(new Date(2026, 0, 31).getTime())).toBe('31.01.2026');
+  });
+
+  it('reads typed days, with or without leading zeros', () => {
+    expect(parseDay('09.12.2026')).toEqual({ year: 2026, month: 12, day: 9 });
+    expect(parseDay(' 9.1.2026 ')).toEqual({ year: 2026, month: 1, day: 9 });
+    expect(parseDay('29.02.2028')).toEqual({ year: 2028, month: 2, day: 29 });
+  });
+
+  it('refuses other formats and days that do not exist', () => {
+    for (const text of ['', '2026-12-09', '12/09/2026', '09.12.26', '9.12', '31.02.2026', '29.02.2026', '00.12.2026', '09.13.2026']) {
+      expect(parseDay(text)).toBeUndefined();
+    }
+  });
+
+  it('pads typed days and leaves unreadable text alone', () => {
+    expect(normalizeDay('9.1.2026')).toBe('09.01.2026');
+    expect(normalizeDay('09.12.2026')).toBe('09.12.2026');
+    expect(normalizeDay('9.12.')).toBe('9.12.');
   });
 });
 

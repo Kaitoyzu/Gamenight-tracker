@@ -72,6 +72,9 @@ Behaviour rules (decided in the review of PRs #18-#26, December 2026):
 - Input limits: names, locations and game names up to 500 characters, scores
   between -1,000,000,000 and 1,000,000,000 (src/domain/limits.ts, shared with
   the server).
+- Dates: shown and typed as DD.MM.YYYY everywhere (e.g. 09.12.2026), without a
+  weekday. The edit-night screen uses a text field for it, since the browser's
+  date input follows the browser language (issue #29).
 - Saving: changes the server refuses are listed in the status banner with the
   reason; "Retry now" sends them again, "Discard" drops them. The changes behind
   them are still saved.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { knownPoolIds, poolStatus, quickPicks, remainingGames, resolveBoardGames, suggestedNames } from './pool';
+import { canRemoveFromPool, knownPoolIds, poolStatus, quickPicks, remainingGames, resolveBoardGames, suggestedNames } from './pool';
 import type { GamePlayed } from './types';
 
 const played = (boardGameId: string): GamePlayed => ({ id: `g-${boardGameId}`, nightId: 'n', boardGameId, playedAt: 1, scores: {} });
@@ -41,5 +41,21 @@ describe('knownPoolIds', () => {
     const boardGames = [{ id: 'b2', name: 'Azul' }, { id: 'b1', name: 'Catan' }];
     expect(knownPoolIds(['b1', 'gone', 'b2'], boardGames)).toEqual(['b1', 'b2']);
     expect(knownPoolIds(['gone'], boardGames)).toEqual([]);
+  });
+});
+
+describe('canRemoveFromPool', () => {
+  it('keeps games that were played this night', () => {
+    expect(canRemoveFromPool('c', [played('c')], boardGames)).toBe(false);
+  });
+
+  it('allows removing games not played yet', () => {
+    expect(canRemoveFromPool('a', [played('c')], boardGames)).toBe(true);
+    expect(canRemoveFromPool('a', [], boardGames)).toBe(true);
+  });
+
+  it('always allows removing entries whose board game is missing', () => {
+    expect(canRemoveFromPool('gone', [played('gone')], boardGames)).toBe(true);
+    expect(canRemoveFromPool('gone', [], boardGames)).toBe(true);
   });
 });

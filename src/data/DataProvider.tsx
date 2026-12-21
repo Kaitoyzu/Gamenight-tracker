@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { emptySnapshot, type BoardGame, type Night, type Player, type Snapshot } from '@/domain/types';
-import { resolveBoardGames, sameName } from '@/domain/pool';
+import { canRemoveFromPool, resolveBoardGames, sameName } from '@/domain/pool';
 import { applyPlayerChange, reopen, runningNight } from '@/domain/nightEdit';
 import { editGame, findBoardGame } from '@/domain/gameEdit';
 import { repository, sync, type SyncState } from '@/storage';
@@ -130,7 +130,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (!boardGameId) return;
       await setPool(nightId, (ids) => (ids.includes(boardGameId) ? ids : [...ids, boardGameId]), created);
     },
-    removeFromPool: (nightId, boardGameId) => setPool(nightId, (ids) => ids.filter((x) => x !== boardGameId)),
+    async removeFromPool(nightId, boardGameId) {
+      // The night screen hides × on played games; this keeps the rule even if a screen does not.
+      const s = ref.current;
+      if (!canRemoveFromPool(boardGameId, s.games.filter((g) => g.nightId === nightId), s.boardGames)) {
+        throw new Error('A game that was played this night cannot be removed from the pool');
+      }
+      await setPool(nightId, (ids) => ids.filter((x) => x !== boardGameId));
+    },
     async finishNight(nightId) {
       const s = ref.current;
       const n = s.nights.find((x) => x.id === nightId);

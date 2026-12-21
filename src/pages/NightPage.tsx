@@ -11,7 +11,7 @@ import { GameList } from '@/components/GameList';
 import { EditNightLink } from '@/components/EditNightLink';
 import { GamePoolEditor } from '@/components/GamePoolEditor';
 import { GameWheelDialog } from '@/components/GameWheelDialog';
-import { knownPoolIds, poolStatus, remainingGames, suggestedNames } from '@/domain/pool';
+import { canRemoveFromPool, knownPoolIds, poolStatus, remainingGames, suggestedNames } from '@/domain/pool';
 import { formatDate } from '@/lib/format';
 
 /** Night in progress. Doubles as the table display: big, readable from a few meters away. */
@@ -83,7 +83,12 @@ export default function NightPage() {
                 </div>
               )}
               <GamePoolEditor
-                entries={pool.map((e) => ({ key: e.boardGameId, name: names[e.boardGameId] ?? 'Unknown game', played: e.played }))}
+                entries={pool.map((e) => ({
+                  key: e.boardGameId,
+                  name: names[e.boardGameId] ?? 'Unknown game',
+                  played: e.played,
+                  removable: canRemoveFromPool(e.boardGameId, games, snapshot.boardGames),
+                }))}
                 suggestions={suggestedNames([], snapshot.boardGames.filter((b) => !night.gamePoolIds.includes(b.id)), [])}
                 onAdd={(name) => void addToPool(night.id, name)}
                 onRemove={(boardGameId) => void removeFromPool(night.id, boardGameId)}

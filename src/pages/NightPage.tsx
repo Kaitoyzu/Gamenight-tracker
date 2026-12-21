@@ -12,6 +12,7 @@ import { EditNightLink } from '@/components/EditNightLink';
 import { GamePoolEditor } from '@/components/GamePoolEditor';
 import { GameWheelDialog } from '@/components/GameWheelDialog';
 import { knownPoolIds, poolStatus, remainingGames, suggestedNames } from '@/domain/pool';
+import { canEditResults } from '@/domain/nightEdit';
 import { formatDate } from '@/lib/format';
 
 /** Night in progress. Doubles as the table display: big, readable from a few meters away. */
@@ -50,7 +51,7 @@ export default function NightPage() {
       <div className="grid grid-cols-[1.4fr_1fr] gap-12">
         <div>
           <h2 className="mb-4 text-3xl font-bold">Games tonight</h2>
-          <GameList games={games} players={players} names={names} emptyText="Results you add show up here." />
+          <GameList games={games} players={players} names={names} editable={canEditResults(night)} emptyText="Results you add show up here." />
         </div>
         <div className="space-y-8">
           {last && (

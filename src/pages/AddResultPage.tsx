@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { Divider } from '@/components/Divider';
@@ -7,6 +7,7 @@ import { TeamWheelDialog } from '@/components/TeamWheelDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { MAX_SCORE, MAX_TEXT_LENGTH, parseScore } from '@/domain/limits';
 import { knownPoolIds, quickPicks, sameName, suggestedNames } from '@/domain/pool';
+import { canEditResults } from '@/domain/nightEdit';
 
 /**
  * Mouse + keyboard scoring: number fields, Tab/Enter to move on, big +/- buttons.
@@ -17,7 +18,6 @@ export default function AddResultPage() {
   const data = useNight(id);
   const { snapshot, addGame, updateGame, deleteGame } = useData();
   const navigate = useNavigate();
-  const [query] = useSearchParams();
   const editing = data?.games.find((g) => g.id === gameId);
   // The game wheel passes the id of its winner along in the navigation state.
   const wheelPick = (useLocation().state as { boardGameId?: string } | null)?.boardGameId;
@@ -39,7 +39,9 @@ export default function AddResultPage() {
   }, []);
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
-  const back = `/night/${night.id}${gameId && query.get('from') === 'summary' ? '/summary' : ''}`;
+  // Results of a finished night stay as they are; reopen the night (edit-night screen) to change them.
+  if (!canEditResults(night)) return <Navigate to={`/night/${night.id}/summary`} replace />;
+  const back = `/night/${night.id}`;
   if (gameId && !editing) return <Navigate to={back} replace />;
   const picks = quickPicks(knownPoolIds(night.gamePoolIds, snapshot.boardGames), games);
 

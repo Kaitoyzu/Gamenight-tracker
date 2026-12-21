@@ -53,7 +53,7 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
         />
         <div className="my-3.5 flex flex-wrap gap-2.5">
           {players.map((p, i) => (
-            <span key={p} className="inline-flex items-center gap-2.5 rounded-full border-[3px] border-ink bg-tint py-2 pl-[18px] pr-2 text-xl font-bold">
+            <span key={p} className="inline-flex items-center gap-2.5 rounded-box border-[3px] border-ink bg-tint py-2 pl-[18px] pr-2 text-xl font-bold">
               {p}
               <button aria-label={`Remove ${p}`} className="size-7 cursor-pointer rounded-full bg-ink text-white" onClick={() => set({ players: players.filter((_, j) => j !== i) })}>×</button>
             </span>
@@ -64,7 +64,7 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
             <span className="label">Known players</span>
             <div className="flex flex-wrap gap-2.5">
               {known.map((k) => (
-                <button key={k} className="cursor-pointer rounded-full border-[3px] border-dashed border-ink px-[18px] py-2 text-xl font-bold hover:bg-tint" onClick={() => add(k)}>+ {k}</button>
+                <button key={k} className="cursor-pointer rounded-box border-[3px] border-dashed border-ink px-[18px] py-2 text-xl font-bold hover:bg-tint" onClick={() => add(k)}>+ {k}</button>
               ))}
             </div>
           </>

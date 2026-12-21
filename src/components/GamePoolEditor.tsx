@@ -29,7 +29,7 @@ export function GamePoolEditor({ entries, suggestions, onAdd, onRemove, readOnly
         {entries.map((e) => (
           <li
             key={e.key}
-            className={`inline-flex items-center gap-2.5 rounded-full border-[3px] py-2 pl-[18px] text-xl font-bold ${readOnly ? 'pr-[18px]' : 'pr-2'} ${e.played ? 'border-brown bg-tint' : 'border-ink bg-white'}`}
+            className={`inline-flex items-center gap-2.5 rounded-box border-[3px] py-2 pl-[18px] text-xl font-bold ${readOnly ? 'pr-[18px]' : 'pr-2'} ${e.played ? 'border-brown bg-tint' : 'border-ink bg-white'}`}
           >
             {e.name}
             {e.played && <span className="text-base text-brown">✓ played</span>}
@@ -44,7 +44,7 @@ export function GamePoolEditor({ entries, suggestions, onAdd, onRemove, readOnly
           <span className="label">Known games</span>
           <div className="flex flex-wrap gap-2.5">
             {suggestions.map((s) => (
-              <button key={s} className="cursor-pointer rounded-full border-[3px] border-dashed border-ink px-[18px] py-2 text-xl font-bold hover:bg-tint" onClick={() => onAdd(s)}>+ {s}</button>
+              <button key={s} className="cursor-pointer rounded-box border-[3px] border-dashed border-ink px-[18px] py-2 text-xl font-bold hover:bg-tint" onClick={() => onAdd(s)}>+ {s}</button>
             ))}
           </div>
         </>

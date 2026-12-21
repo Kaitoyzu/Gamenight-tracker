@@ -90,7 +90,7 @@ export default function AddResultPage() {
               return (
                 <button
                   key={boardGameId} type="button" aria-pressed={selected}
-                  className={`cursor-pointer rounded-full border-[3px] px-[18px] py-2 text-xl font-bold ${selected ? 'border-ink bg-brown text-white' : played ? 'border-dashed border-ink hover:bg-tint' : 'border-ink hover:bg-tint'}`}
+                  className={`cursor-pointer rounded-box border-[3px] px-[18px] py-2 text-xl font-bold ${selected ? 'border-ink bg-brown text-white' : played ? 'border-dashed border-ink hover:bg-tint' : 'border-ink hover:bg-tint'}`}
                   onClick={() => { setGameName(name); focusInput(0); }}
                 >
                   {name}{played && <span className="font-normal"> · ✓ played</span>}
@@ -106,11 +106,11 @@ export default function AddResultPage() {
             <div className="flex min-w-0 items-center gap-3">
               <span className="truncate text-[32px] font-extrabold">{p.name}</span>
               {teamOf[p.id] && (
-                <span className="shrink-0 rounded-full bg-tint-strong px-3.5 py-1 text-lg font-bold">Team {teamOf[p.id]}</span>
+                <span className="shrink-0 rounded-box bg-tint-strong px-3.5 py-1 text-lg font-bold">Team {teamOf[p.id]}</span>
               )}
             </div>
             <div className="flex items-center gap-2.5">
-              <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="size-[68px] cursor-pointer rounded-2xl border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, -1)}>−</button>
+              <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="size-[68px] cursor-pointer rounded-box border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, -1)}>−</button>
               <input
                 ref={(el) => { inputs.current[i] = el; }}
                 type="number" min={-MAX_SCORE} max={MAX_SCORE} step={1}
@@ -118,7 +118,7 @@ export default function AddResultPage() {
                 onChange={(e) => type(p.id, e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); i < players.length - 1 ? focusInput(i + 1) : save(); } }}
               />
-              <button tabIndex={-1} aria-label={`Plus for ${p.name}`} className="size-[68px] cursor-pointer rounded-2xl border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, 1)}>+</button>
+              <button tabIndex={-1} aria-label={`Plus for ${p.name}`} className="size-[68px] cursor-pointer rounded-box border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, 1)}>+</button>
             </div>
           </div>
         ))}

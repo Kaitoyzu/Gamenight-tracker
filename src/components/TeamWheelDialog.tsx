@@ -92,7 +92,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
           {done ? 'Tonight’s teams' : 'Make teams'}
         </h2>
         {/* After the draw, Close moves to the bottom row with the other actions. */}
-        {!done && <button type="button" className="btn btn-alt" onClick={close}>Close</button>}
+        {!done && <button type="button" className="btn btn-alt" onClick={() => void close()}>Close</button>}
       </div>
       <p className="sr-only" aria-live="polite">
         {done ? summary : latest ? `${latest.name} joins Team ${teamOf(latest)}` : ''}
@@ -159,7 +159,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
           <div className="mt-6 flex justify-center gap-4">
             <button type="button" className="btn btn-alt" onClick={() => setDraw(undefined)}>Restart</button>
             <button type="button" className="btn btn-alt" onClick={start}>Spin again</button>
-            <button type="button" className="btn" onClick={close}>Close</button>
+            <button type="button" className="btn" onClick={() => void close()}>Close</button>
           </div>
         </div>
       )}

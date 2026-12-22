@@ -19,12 +19,13 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
 
   return (
     <dialog
-      ref={dialog} onClose={onClose} aria-labelledby="wheel-title"
+      ref={dialog} aria-labelledby="wheel-title"
+      onClose={(e) => (e.currentTarget.returnValue === 'use' && winner ? onUse(winner.key) : onClose())}
       className="m-auto w-[min(1100px,94vw)] rounded-box border-[3px] border-ink bg-white p-6 text-ink backdrop:bg-ink/60"
     >
       <div className="flex items-center justify-between gap-4">
         <h2 id="wheel-title" className="text-4xl font-extrabold">What do we play next?</h2>
-        <button type="button" className="btn btn-alt" onClick={close}>Close</button>
+        <button type="button" className="btn btn-alt" onClick={() => void close()}>Close</button>
       </div>
       <div className="mt-2 grid grid-cols-[auto_1fr] items-center gap-10">
         <Wheel
@@ -36,7 +37,7 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
             <div className="rounded-box border-[3px] border-brown bg-tint p-8">
               <small className="text-lg font-bold uppercase tracking-widest text-brown">Next up</small>
               <p className="mb-6 mt-2 break-words text-6xl font-extrabold">{winner.label}</p>
-              <button type="button" className="btn" onClick={() => onUse(winner.key)}>Play this game</button>
+              <button type="button" className="btn" onClick={() => void close('use')}>Play this game</button>
             </div>
           )}
         </div>

@@ -92,6 +92,23 @@
   &::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 }
 
+/* Pop-ups (every <dialog>, issue #40): the box fades in while it rises and grows a little, the backdrop
+   fades; closing plays it backwards, a bit faster. useModalDialog sets data-closing and closes the
+   dialog when the box's animation is over, so box and backdrop share one duration. */
+dialog[open], dialog[open]::backdrop { animation: 200ms ease-out both; }
+dialog[data-closing], dialog[data-closing]::backdrop { animation: 150ms ease-in both; }
+dialog[open] { animation-name: popup-in; }
+dialog[open]::backdrop { animation-name: backdrop-in; }
+dialog[data-closing] { animation-name: popup-out; }
+dialog[data-closing]::backdrop { animation-name: backdrop-out; }
+@keyframes popup-in { from { opacity: 0; translate: 0 14px; scale: 0.97; } }
+@keyframes popup-out { to { opacity: 0; translate: 0 14px; scale: 0.97; } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes backdrop-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  dialog, dialog::backdrop { animation: none !important; }
+}
+
 /* Stretching dachshund: tail + body (flexes with points) + head. */
 .dog { --fill: var(--color-tint-strong); display: flex; align-items: flex-end; height: 100px; padding-bottom: 16px; transition: width 0.5s ease; }
 .dog.lead { --fill: var(--color-brown); }

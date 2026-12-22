@@ -30,8 +30,8 @@ export function DeleteNightButton({ nightId, className = 'btn btn-danger-alt', r
         onCancel={() => setOpen(false)}
         onConfirm={async () => {
           // Leave first (after the button sprang back), then delete.
-          setOpen(false);
           if (redirectTo) await navigate(redirectTo, { replace: true });
+          else setOpen(false);
           await deleteNight(nightId);
         }}
       >

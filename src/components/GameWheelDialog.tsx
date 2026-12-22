@@ -13,14 +13,13 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
   const [winner, setWinner] = useState<WheelSegment>();
   // showModal() focuses the first button (Close); Enter/Space should spin right away.
   // preventScroll: the dialog opens at its own top even if Spin is below the fold.
-  const { ref: dialog, close } = useModalDialog({
+  const { ref: dialog, close, leave } = useModalDialog({
     onOpen: (d) => d.querySelector<HTMLButtonElement>('[data-spin]')?.focus({ preventScroll: true }),
   });
 
   return (
     <dialog
-      ref={dialog} aria-labelledby="wheel-title"
-      onClose={(e) => (e.currentTarget.returnValue === 'use' && winner ? onUse(winner.key) : onClose())}
+      ref={dialog} onClose={onClose} aria-labelledby="wheel-title"
       className="m-auto w-[min(1100px,94vw)] rounded-box border-[3px] border-ink bg-white p-6 text-ink backdrop:bg-ink/60"
     >
       <div className="flex items-center justify-between gap-4">
@@ -37,7 +36,7 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
             <div className="rounded-box border-[3px] border-brown bg-tint p-8">
               <small className="text-lg font-bold uppercase tracking-widest text-brown">Next up</small>
               <p className="mb-6 mt-2 break-words text-6xl font-extrabold">{winner.label}</p>
-              <button type="button" className="btn" onClick={() => void close('use')}>Play this game</button>
+              <button type="button" className="btn" onClick={() => void leave(() => onUse(winner.key))}>Play this game</button>
             </div>
           )}
         </div>

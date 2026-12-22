@@ -149,7 +149,6 @@ export default function AddResultPage() {
               // Leave first: without the result this screen would bounce back on its own.
               // The leaderboard then moves from the old standings, like after an edit.
               const from = Object.fromEntries(ranked.map((r) => [r.player.id, r.points]));
-              setDeleting(false);
               await navigate(back, { replace: true, state: { from } });
               await deleteGame(editing.id);
             }}

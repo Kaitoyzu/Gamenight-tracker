@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
-import { playersWithScores, runningNight, toDayString, withDay } from '@/domain/nightEdit';
+import { formatDay, parseDay, playersWithScores, runningNight, withDay } from '@/domain/nightEdit';
 import type { Player } from '@/domain/types';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DeleteNightButton } from '@/components/DeleteNightButton';
@@ -22,7 +22,7 @@ function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useN
   const blocked = !!runningNight(snapshot.nights, night.id); // only one night in progress at a time
   const navigate = useNavigate();
   const [form, setForm] = useState<NightFormValue>({
-    name: night.name, location: night.location, players: players.map((p) => p.name), day: toDayString(night.date),
+    name: night.name, location: night.location, players: players.map((p) => p.name), day: formatDay(night.date),
   });
   const [confirming, setConfirming] = useState<Player[] | null>(null);
   // After saving: a running night goes back to its screen, a finished one back home.
@@ -51,7 +51,7 @@ function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useN
       <NightForm value={form} onChange={setForm} autoFocusPlayers={false} />
       <div className="mt-8 flex items-center gap-4">
         <Link to="/" className="btn btn-alt">Cancel</Link>
-        <button className="btn" disabled={form.players.length < 2 || !form.day} onClick={trySave}>Save changes</button>
+        <button className="btn" disabled={form.players.length < 2 || !parseDay(form.day ?? '')} onClick={trySave}>Save changes</button>
         {form.players.length < 2 && <span className="opacity-75">A night needs at least two players.</span>}
         {form.players.length >= 2 && losingScores.length > 0 && (
           <span className="font-bold">Saving removes the scores of {names(losingScores)}.</span>

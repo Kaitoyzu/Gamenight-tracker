@@ -67,17 +67,36 @@ export function reopen(night: Night): Night {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Local calendar day of a timestamp as `YYYY-MM-DD` (the value format of `<input type="date">`). */
-export function toDayString(ts: number): string {
+/** Local calendar day of a timestamp as `DD.MM.YYYY`, the date format used everywhere in the app. */
+export function formatDay(ts: number): string {
   const d = new Date(ts);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
-/** Moves a timestamp to another local calendar day, keeping its time of day. Invalid input returns `ts`. */
+/**
+ * Reads a day typed as `DD.MM.YYYY` (single-digit day and month are fine too, e.g. `9.12.2026`).
+ * Undefined unless it is a real calendar day, so `31.02.2026` is refused.
+ */
+export function parseDay(text: string): { year: number; month: number; day: number } | undefined {
+  const m = /^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$/.exec(text);
+  if (!m) return undefined;
+  const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const d = new Date(year, month - 1, day);
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return undefined;
+  return { year, month, day };
+}
+
+/** A typed day in the padded form (`9.12.2026` → `09.12.2026`); anything unreadable stays as typed. */
+export function normalizeDay(text: string): string {
+  const p = parseDay(text);
+  return p ? `${pad(p.day)}.${pad(p.month)}.${p.year}` : text;
+}
+
+/** Moves a timestamp to another local calendar day (`DD.MM.YYYY`), keeping its time of day. Invalid input returns `ts`. */
 export function withDay(ts: number, day: string): number {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  if (!m) return ts;
+  const p = parseDay(day);
+  if (!p) return ts;
   const d = new Date(ts);
-  d.setFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  return Number.isNaN(d.getTime()) ? ts : d.getTime();
+  d.setFullYear(p.year, p.month - 1, p.day);
+  return d.getTime();
 }

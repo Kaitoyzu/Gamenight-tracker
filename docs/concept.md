@@ -39,9 +39,9 @@ First sketch (v1):
 Later:
 5. Profile / stats: per-player history (wins, best games, etc.)
 
-The layout of the first sketch should leave room for later features: an avatar slot
-in the header. (A "now playing" placeholder strip on the night-in-progress screen was
-removed again; Spotify is researched in `docs/spotify.md`.)
+No placeholders for later features: the UI only shows what works. The avatar slot in
+the header was removed until profiles are built (issue #8), and so was the "now playing"
+strip on the night-in-progress screen (Spotify is researched in `docs/spotify.md`).
 
 Layout notes for a laptop / designated screen:
 - Desktop landscape layout only, no responsive or mobile breakpoints.
@@ -99,7 +99,7 @@ Design ideas within those rules (the theme leans on "the long body"):
 - Empty states: a sleeping dachshund ("No games yet. Time to play.").
 - Loading states: a sniffing dachshund.
 - Dividers: a thin line with a tail and a nose at the ends.
-- Avatars: default dachshund silhouette; uploaded profile pics get a brown ring.
+- Avatars (later, with profiles): default dachshund silhouette; uploaded profile pics get a brown ring.
 - Icons: simple line art in black with brown fills, one clean typeface, generous
   whitespace.
 - Rankings and states: use brown tints and black weight instead of adding new

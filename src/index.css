@@ -92,17 +92,16 @@
   &::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 }
 
-/* Pop-ups (every <dialog>, issue #40): the box fades in while it rises and grows, the backdrop fades;
-   closing plays it backwards, a bit faster. The box turns solid early and fades late, so that the
-   movement is seen. useModalDialog sets data-closing and closes the dialog when the box's animation
+/* Pop-ups (every <dialog>, issue #40): the box fades in while it rises and grows a little, the
+   backdrop fades; closing plays it backwards, a bit faster. useModalDialog sets data-closing and closes the dialog when the box's animation
    is over, so keep the durations of box and backdrop the same.
-   Always write the name into the shorthand: the build minifies `animation: 380ms both` to `none`. */
-dialog[open] { animation: popup-in 380ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
-dialog[open]::backdrop { animation: backdrop-in 380ms ease-out both; }
-dialog[data-closing] { animation: popup-out 260ms ease-in both; }
-dialog[data-closing]::backdrop { animation: backdrop-out 260ms ease-in both; }
-@keyframes popup-in { from { opacity: 0; translate: 0 48px; scale: 0.9; } 40% { opacity: 1; } }
-@keyframes popup-out { 50% { opacity: 1; } to { opacity: 0; translate: 0 48px; scale: 0.9; } }
+   Always write the name into the shorthand: the build minifies `animation: 200ms both` to `none`. */
+dialog[open] { animation: popup-in 200ms ease-out both; }
+dialog[open]::backdrop { animation: backdrop-in 200ms ease-out both; }
+dialog[data-closing] { animation: popup-out 150ms ease-in both; }
+dialog[data-closing]::backdrop { animation: backdrop-out 150ms ease-in both; }
+@keyframes popup-in { from { opacity: 0; translate: 0 14px; scale: 0.97; } }
+@keyframes popup-out { to { opacity: 0; translate: 0 14px; scale: 0.97; } }
 @keyframes backdrop-in { from { opacity: 0; } }
 @keyframes backdrop-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {

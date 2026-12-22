@@ -16,7 +16,7 @@
   --color-danger-tint: #f6e1dc; /* hover of the white delete button */
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   /* One corner radius for every box, button and chip (`rounded-box`). Change it here only.
-     Circles (avatar, × buttons) stay `rounded-full`; the dachshund art keeps its own curves. */
+     Circles (× buttons) stay `rounded-full`; the dachshund art keeps its own curves. */
   --radius-box: 8px;
 }
 

@@ -131,7 +131,6 @@ one. It runs on the next server start or `npm run db:migrate`. Update `server/db
 `src/domain/types.ts` alongside.
 
 ## Roadmap
-Placeholder already in the layout: avatar slot (header).
 Next: profile picture (stored next to the API, see ADR 0001), game-in-progress screen, player stats page,
 Spotify integration (last, optional; research in `docs/spotify.md`, issue #24), placement/co-op scoring
 models. Details in `docs/`.

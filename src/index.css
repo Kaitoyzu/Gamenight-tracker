@@ -24,6 +24,13 @@
   html, body { @apply bg-white text-ink font-sans; }
   body { min-width: 1100px; } /* desktop landscape only, no mobile breakpoints */
   h1 { @apply font-extrabold tracking-tight; }
+
+  /* The keyboard focus effect, for everything that can be focused (issue #39): a brown line with a
+     small gap. Change it here only. Text fields match :focus-visible on every focus, buttons, chips
+     and links only on keyboard focus. A checkbox inside its label (a chip) marks the whole label. */
+  :focus-visible, label:has(:focus-visible) { outline: 3px solid var(--color-brown); outline-offset: 3px; }
+  label :focus-visible { outline: none; }
+  a, button { border-radius: var(--radius-box); } /* the line follows the corners, also around plain links */
 }
 
 @layer components {
@@ -44,7 +51,8 @@
     --btn-text: var(--color-white);
     --btn-hover-face: var(--color-espresso); /* --btn-hover-text: optional, defaults to --btn-text */
     --btn-release: 220ms cubic-bezier(0.34, 1.56, 0.64, 1); /* slight overshoot, like a spring; RELEASE_MS in press.ts */
-    @apply relative isolate inline-block cursor-pointer rounded-box border-2 border-transparent px-6 py-3.5 text-center text-xl font-bold outline-none;
+    @apply relative isolate inline-block cursor-pointer rounded-box border-2 border-transparent px-6 py-3.5 text-center text-xl font-bold;
+    outline-offset: calc(var(--btn-depth) + 3px); /* the focus line goes around the shadow */
     color: var(--btn-text);
     transition: translate var(--btn-release), color 150ms ease;
   }
@@ -57,7 +65,6 @@
   }
   .btn::before { background: var(--color-ink); translate: var(--btn-depth) var(--btn-depth); transition: translate var(--btn-release); }
   .btn::after { border: 2px solid var(--color-ink); background: var(--btn-face); transition: background-color 150ms ease; }
-  .btn:focus-visible { @apply ring-4 ring-tint-strong; }
   .btn:is(:disabled, [aria-disabled='true']) { @apply cursor-not-allowed opacity-40; }
   .btn:not(:disabled, [aria-disabled='true']):hover { --btn-face: var(--btn-hover-face); color: var(--btn-hover-text, var(--btn-text)); }
   /* Pressed: the face moves into the shadow, the shadow moves back by the same amount and stays put.
@@ -69,8 +76,8 @@
   .btn-danger-alt { --btn-face: var(--color-white); --btn-text: var(--color-danger); --btn-hover-face: var(--color-danger-tint); }
   .btn-step { @apply inline-grid size-17 shrink-0 place-items-center p-0 text-4xl leading-none font-extrabold; }
   /* Small round × that removes a chip (players, game pool). A circle on purpose, no shadow. */
-  .btn-remove { @apply size-7 shrink-0 cursor-pointer rounded-full bg-ink leading-none text-white outline-none hover:bg-brown focus-visible:ring-4 focus-visible:ring-tint-strong; }
-  .field { @apply w-full rounded-box border-[3px] border-ink bg-white px-4 py-3.5 text-[22px] outline-none focus:ring-4 focus:ring-tint-strong; }
+  .btn-remove { @apply size-7 shrink-0 cursor-pointer rounded-full bg-ink leading-none text-white hover:bg-brown; }
+  .field { @apply w-full rounded-box border-[3px] border-ink bg-white px-4 py-3.5 text-[22px]; }
   .card { @apply mb-3.5 flex cursor-pointer items-center gap-5 rounded-box border-[3px] border-ink bg-white px-6 py-5 hover:bg-tint; }
   .tag { @apply rounded-box border-2 border-brown px-3 py-0.5 text-[15px] font-bold text-brown; }
   .label { @apply mb-1.5 block text-lg font-bold; }

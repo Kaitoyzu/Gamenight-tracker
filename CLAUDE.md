@@ -14,4 +14,5 @@
 - New dachshund art goes into `src/components/art/Dachshund.tsx`, simple line art, black outline, brown fill.
 - Buttons press like keys (`.btn`, `src/lib/press.ts`). Anything a button triggers waits for the spring-back:
   pop-ups use `useModalDialog`, screen changes use `ButtonLink` / `useButtonNavigate` (both in `src/`).
+- Keyboard focus: one `:focus-visible` rule in `src/index.css` covers everything. No focus styles per component.
 - Before finishing a change: `npm run typecheck && npm test && npm run build`.

@@ -5,7 +5,7 @@ import { useNight } from '@/data/useNight';
 import { Divider } from '@/components/Divider';
 import { TeamWheelDialog } from '@/components/TeamWheelDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MAX_SCORE, MAX_TEXT_LENGTH, parseScore } from '@/domain/limits';
+import { MAX_SCORE, MAX_TEXT_LENGTH, MIN_SCORE, parseScore } from '@/domain/limits';
 import { knownPoolIds, quickPicks, sameName, suggestedNames } from '@/domain/pool';
 import { canEditResults } from '@/domain/nightEdit';
 
@@ -47,9 +47,11 @@ export default function AddResultPage() {
 
   const num = (pid: string) => parseScore(scores[pid] ?? '0');
   const step = (pid: string, d: number) => setScores((s) => ({ ...s, [pid]: String(parseScore(String(num(pid) + d))) }));
-  // Keep partial input like "-" or "" while typing, but never more than the server accepts.
-  const type = (pid: string, text: string) =>
-    setScores((s) => ({ ...s, [pid]: Math.abs(parseInt(text, 10)) > MAX_SCORE ? String(parseScore(text)) : text }));
+  // Keep an empty field while typing; a negative or too large number (e.g. pasted) becomes the nearest allowed score.
+  const type = (pid: string, text: string) => {
+    const n = parseInt(text, 10);
+    setScores((s) => ({ ...s, [pid]: n < MIN_SCORE || n > MAX_SCORE ? String(parseScore(text)) : text }));
+  };
   const save = async () => {
     if (!gameName.trim()) return gameRef.current?.focus();
     const points = Object.fromEntries(players.map((p) => [p.id, num(p.id)]));
@@ -115,10 +117,13 @@ export default function AddResultPage() {
               <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="size-[68px] cursor-pointer rounded-2xl border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, -1)}>−</button>
               <input
                 ref={(el) => { inputs.current[i] = el; }}
-                type="number" min={-MAX_SCORE} max={MAX_SCORE} step={1}
+                type="number" min={MIN_SCORE} max={MAX_SCORE} step={1}
                 className="field !w-[140px] text-center !text-4xl font-extrabold" value={scores[p.id] ?? '0'}
                 onChange={(e) => type(p.id, e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); i < players.length - 1 ? focusInput(i + 1) : save(); } }}
+                onKeyDown={(e) => {
+                  if (e.key === '-') e.preventDefault(); // no negative points
+                  if (e.key === 'Enter') { e.preventDefault(); i < players.length - 1 ? focusInput(i + 1) : save(); }
+                }}
               />
               <button tabIndex={-1} aria-label={`Plus for ${p.name}`} className="size-[68px] cursor-pointer rounded-2xl border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, 1)}>+</button>
             </div>

@@ -24,7 +24,8 @@ describe('validate', () => {
     const g = { id: 'g', nightId: 'n', boardGameId: 'b', playedAt: 1 };
     expect(() => parseGame({ ...g, scores: { a: 1.5 } })).toThrow(ValidationError);
     expect(() => parseGame({ ...g, scores: { a: '3' } })).toThrow(ValidationError);
-    expect(parseGame({ ...g, scores: { a: -2 } }).scores).toEqual({ a: -2 });
+    expect(() => parseGame({ ...g, scores: { a: -2 } })).toThrow(ValidationError);
+    expect(parseGame({ ...g, scores: { a: 0, b: 7 } }).scores).toEqual({ a: 0, b: 7 });
     expect(() => parseNight({ id: 'n', date: 1, playerIds: ['a', 'a'] })).toThrow(ValidationError);
   });
 });

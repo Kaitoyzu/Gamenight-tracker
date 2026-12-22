@@ -70,8 +70,8 @@ Behaviour rules (decided in the review of PRs #18-#26, December 2026):
   shuffled order, so the next stop cannot be predicted. Teams are shown as a
   "Team N" tag behind each name and never stored.
 - Input limits: names, locations and game names up to 500 characters, scores
-  between -1,000,000,000 and 1,000,000,000 (src/domain/limits.ts, shared with
-  the server).
+  between 0 and 1,000,000,000: no negative points (src/domain/limits.ts, shared
+  with the server; issue #35).
 - Saving: changes the server refuses are listed in the status banner with the
   reason; "Retry now" sends them again, "Discard" drops them. The changes behind
   them are still saved.

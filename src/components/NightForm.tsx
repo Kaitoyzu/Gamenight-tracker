@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useData } from '@/data/DataProvider';
 import { MAX_TEXT_LENGTH } from '@/domain/limits';
+import { normalizeDay, parseDay } from '@/domain/nightEdit';
 
 export interface NightFormValue {
   name: string;
   location: string;
   players: string[];
-  /** `YYYY-MM-DD`; only shown when set (editing). New nights start today. */
+  /** `DD.MM.YYYY` as typed; only shown when set (editing). New nights start today. */
   day?: string;
 }
 
@@ -20,6 +21,7 @@ interface Props {
 export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
   const { snapshot } = useData();
   const [draft, setDraft] = useState('');
+  const [dayTouched, setDayTouched] = useState(false); // the date hint waits until the field is left
   const { name, location, players, day } = value;
   const set = (patch: Partial<NightFormValue>) => onChange({ ...value, ...patch });
 
@@ -29,6 +31,8 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
     if (v && !has(v)) set({ players: [...players, v] });
   };
   const known = snapshot.players.map((p) => p.name).filter((n) => !has(n));
+  const dayOk = day === undefined || !!parseDay(day);
+  const showDayHint = !dayOk && dayTouched;
 
   return (
     <div className="grid grid-cols-[1fr_1.3fr] items-start gap-16">
@@ -39,8 +43,14 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
         <input id="nl" className="field" maxLength={MAX_TEXT_LENGTH} value={location} onChange={(e) => set({ location: e.target.value })} placeholder="Anna’s place" />
         {day !== undefined && (
           <>
-            <label className="label mt-5" htmlFor="nd">Date</label>
-            <input id="nd" type="date" required className="field" value={day} onChange={(e) => set({ day: e.target.value })} />
+            {/* A text field, not <input type="date">: that one shows the browser's own format. */}
+            <label className="label mt-5" htmlFor="nd">Date (DD.MM.YYYY)</label>
+            <input
+              id="nd" required className="field" maxLength={10} autoComplete="off" placeholder="DD.MM.YYYY"
+              aria-invalid={!dayOk} aria-describedby={showDayHint ? 'nd-hint' : undefined}
+              value={day} onChange={(e) => set({ day: e.target.value })} onBlur={() => { set({ day: normalizeDay(day) }); setDayTouched(true); }}
+            />
+            {showDayHint && <p id="nd-hint" className="mt-1.5 font-bold">Enter a date like 09.12.2026.</p>}
           </>
         )}
       </div>

@@ -35,10 +35,12 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
   const stage = !draw ? 'setup' : done ? 'result' : 'draw';
 
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    const opening = !dialog.current?.open;
+    if (opening) dialog.current?.showModal();
     // Move the focus along with the stage. On the result it goes to the heading, not to a button,
     // so that one Enter too many does not throw the teams away.
-    dialog.current?.querySelector<HTMLElement>(stage === 'draw' ? '[data-spin]' : '[data-focus]')?.focus();
+    // When opening, keep the dialog at its own top; later stages may scroll to the focused control.
+    dialog.current?.querySelector<HTMLElement>(stage === 'draw' ? '[data-spin]' : '[data-focus]')?.focus({ preventScroll: opening });
   }, [stage, draw?.round]);
 
   useEffect(() => {

@@ -1,5 +1,5 @@
 // Input validation for API payloads. Pure, no I/O, unit-tested.
-import { MAX_SCORE, MAX_TEXT_LENGTH } from '../src/domain/limits';
+import { isValidScore, MAX_SCORE, MAX_TEXT_LENGTH, MIN_SCORE } from '../src/domain/limits';
 import type { BoardGame, GamePlayed, Night, Player, Snapshot } from '../src/domain/types';
 
 export class ValidationError extends Error {}
@@ -76,8 +76,8 @@ export function parseGame(v: unknown): GamePlayed {
   const s = obj(o.scores, 'scores');
   const scores: Record<string, number> = {};
   for (const [pid, pts] of Object.entries(s)) {
-    if (typeof pts !== 'number' || !Number.isInteger(pts) || Math.abs(pts) > MAX_SCORE) {
-      throw new ValidationError(`score for ${pid} must be an integer`);
+    if (!isValidScore(pts)) {
+      throw new ValidationError(`score for ${pid} must be a whole number from ${MIN_SCORE} to ${MAX_SCORE}`);
     }
     scores[pid] = pts;
   }

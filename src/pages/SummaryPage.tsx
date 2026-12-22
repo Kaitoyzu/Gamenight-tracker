@@ -31,7 +31,7 @@ export default function SummaryPage() {
       <h2 className="mb-4 text-3xl font-bold">Final standings</h2>
       <Leaderboard ranked={ranked} from={from} onPlayed={played} />
       <h2 className="mb-4 mt-8 text-3xl font-bold">Games played</h2>
-      <div className="max-w-[900px]"><GameList games={games} players={players} names={names} fromSummary /></div>
+      <div className="max-w-[900px]"><GameList games={games} players={players} names={names} /></div>
       <div className="mt-8 flex items-center gap-4">
         <Link to="/" className="btn">Back home</Link>
         <EditNightLink nightId={night.id} nightName={night.name} className="size-9" />

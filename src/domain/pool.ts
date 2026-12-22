@@ -23,6 +23,15 @@ export function knownPoolIds(poolIds: string[], boardGames: BoardGame[]): string
   return poolIds.filter((id) => known.has(id));
 }
 
+/**
+ * Whether a pool entry may be removed: not if it was played that night, so the pool keeps what
+ * was played. Entries whose board game is missing can always go, so broken entries can be cleaned up.
+ */
+export function canRemoveFromPool(boardGameId: string, games: GamePlayed[], boardGames: BoardGame[]): boolean {
+  const known = boardGames.some((b) => b.id === boardGameId);
+  return !known || !games.some((g) => g.boardGameId === boardGameId);
+}
+
 /** Pool games not played yet. */
 export function remainingGames(poolIds: string[], games: GamePlayed[]): string[] {
   return poolStatus(poolIds, games).filter((e) => !e.played).map((e) => e.boardGameId);

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Wheel, type WheelSegment } from './Wheel';
+import { useModalDialog } from './useModalDialog';
 
 interface Props {
   games: WheelSegment[];
@@ -9,14 +10,12 @@ interface Props {
 
 /** Full-screen overlay with the wheel, for the table display. Esc closes it. */
 export function GameWheelDialog({ games, onUse, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [winner, setWinner] = useState<WheelSegment>();
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-    // showModal() focuses the first button (Close); Enter/Space should spin right away.
-    // preventScroll: the dialog opens at its own top even if Spin is below the fold.
-    dialog.current?.querySelector<HTMLButtonElement>('[data-spin]')?.focus({ preventScroll: true });
-  }, []);
+  // showModal() focuses the first button (Close); Enter/Space should spin right away.
+  // preventScroll: the dialog opens at its own top even if Spin is below the fold.
+  const { ref: dialog, close } = useModalDialog({
+    onOpen: (d) => d.querySelector<HTMLButtonElement>('[data-spin]')?.focus({ preventScroll: true }),
+  });
 
   return (
     <dialog
@@ -25,7 +24,7 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
     >
       <div className="flex items-center justify-between gap-4">
         <h2 id="wheel-title" className="text-4xl font-extrabold">What do we play next?</h2>
-        <button type="button" className="btn btn-alt" onClick={() => dialog.current?.close()}>Close</button>
+        <button type="button" className="btn btn-alt" onClick={close}>Close</button>
       </div>
       <div className="mt-2 grid grid-cols-[auto_1fr] items-center gap-10">
         <Wheel

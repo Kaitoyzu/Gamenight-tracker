@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
+import { useButtonNavigate } from '@/lib/press';
+import { ButtonLink } from '@/components/ButtonLink';
 import { Divider } from '@/components/Divider';
 import { TeamWheelDialog } from '@/components/TeamWheelDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -17,7 +19,7 @@ export default function AddResultPage() {
   const { id, gameId } = useParams();
   const data = useNight(id);
   const { snapshot, addGame, updateGame, deleteGame } = useData();
-  const navigate = useNavigate();
+  const navigate = useButtonNavigate();
   const editing = data?.games.find((g) => g.id === gameId);
   // The game wheel passes the id of its winner along in the navigation state.
   const wheelPick = (useLocation().state as { boardGameId?: string } | null)?.boardGameId;
@@ -114,24 +116,24 @@ export default function AddResultPage() {
               )}
             </div>
             <div className="flex items-center gap-2.5">
-              <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="size-[68px] cursor-pointer rounded-box border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, -1)}>−</button>
+              <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="btn btn-alt btn-step" onClick={() => step(p.id, -1)}>−</button>
               <input
                 ref={(el) => { inputs.current[i] = el; }}
                 type="number" min={MIN_SCORE} max={MAX_SCORE} step={1}
-                className="field !w-[140px] text-center !text-4xl font-extrabold" value={scores[p.id] ?? '0'}
+                className="field no-spinner !w-[140px] text-center !text-4xl font-extrabold" value={scores[p.id] ?? '0'}
                 onChange={(e) => type(p.id, e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === '-') e.preventDefault(); // no negative points
                   if (e.key === 'Enter') { e.preventDefault(); i < players.length - 1 ? focusInput(i + 1) : save(); }
                 }}
               />
-              <button tabIndex={-1} aria-label={`Plus for ${p.name}`} className="size-[68px] cursor-pointer rounded-box border-[3px] border-ink text-4xl font-extrabold hover:bg-brown hover:text-white" onClick={() => step(p.id, 1)}>+</button>
+              <button tabIndex={-1} aria-label={`Plus for ${p.name}`} className="btn btn-alt btn-step" onClick={() => step(p.id, 1)}>+</button>
             </div>
           </div>
         ))}
       </div>
       <div className="mt-8 flex gap-4">
-        <Link to={back} className="btn btn-alt">Cancel</Link>
+        <ButtonLink to={back} className="btn btn-alt">Cancel</ButtonLink>
         <button className="btn" onClick={save}>{editing ? 'Save changes' : 'Save result'}</button>
       </div>
       {editing && (
@@ -148,7 +150,7 @@ export default function AddResultPage() {
               // The leaderboard then moves from the old standings, like after an edit.
               const from = Object.fromEntries(ranked.map((r) => [r.player.id, r.points]));
               setDeleting(false);
-              navigate(back, { replace: true, state: { from } });
+              await navigate(back, { replace: true, state: { from } });
               await deleteGame(editing.id);
             }}
           >

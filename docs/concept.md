@@ -88,6 +88,7 @@ Fixed rules:
 - Clean and minimal UI.
 - Everything follows a dachshund theme.
 - Maximum 3 colors: white background, black text, brown for highlights.
+  One exception: brick red, used only for delete buttons.
 - Dachshund icons/images are placed strategically, to keep the theme without
   cluttering the minimal look.
 

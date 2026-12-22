@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
+import { useButtonNavigate } from '@/lib/press';
 import { formatDay, parseDay, playersWithScores, runningNight, withDay } from '@/domain/nightEdit';
 import type { Player } from '@/domain/types';
+import { ButtonLink } from '@/components/ButtonLink';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DeleteNightButton } from '@/components/DeleteNightButton';
 import { Divider } from '@/components/Divider';
@@ -20,7 +22,7 @@ export default function EditNightPage() {
 function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useNight>>) {
   const { snapshot, updateNight, reopenNight } = useData();
   const blocked = !!runningNight(snapshot.nights, night.id); // only one night in progress at a time
-  const navigate = useNavigate();
+  const navigate = useButtonNavigate();
   const [form, setForm] = useState<NightFormValue>({
     name: night.name, location: night.location, players: players.map((p) => p.name), day: formatDay(night.date),
   });
@@ -50,7 +52,7 @@ function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useN
       <Divider />
       <NightForm value={form} onChange={setForm} autoFocusPlayers={false} />
       <div className="mt-8 flex items-center gap-4">
-        <Link to="/" className="btn btn-alt">Cancel</Link>
+        <ButtonLink to="/" className="btn btn-alt">Cancel</ButtonLink>
         <button className="btn" disabled={form.players.length < 2 || !parseDay(form.day ?? '')} onClick={trySave}>Save changes</button>
         {form.players.length < 2 && <span className="opacity-75">A night needs at least two players.</span>}
         {form.players.length >= 2 && losingScores.length > 0 && (

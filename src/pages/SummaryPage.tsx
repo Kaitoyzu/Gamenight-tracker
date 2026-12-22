@@ -1,7 +1,8 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { useNight } from '@/data/useNight';
 import { useOldStandings } from '@/data/useOldStandings';
 import { nightWinners } from '@/domain/scoring';
+import { ButtonLink } from '@/components/ButtonLink';
 import { Divider } from '@/components/Divider';
 import { DachshundBar, Trophy } from '@/components/art/Dachshund';
 import { Leaderboard } from '@/components/Leaderboard';
@@ -33,7 +34,7 @@ export default function SummaryPage() {
       <h2 className="mb-4 mt-8 text-3xl font-bold">Games played</h2>
       <div className="max-w-[900px]"><GameList games={games} players={players} names={names} /></div>
       <div className="mt-8 flex items-center gap-4">
-        <Link to="/" className="btn">Back home</Link>
+        <ButtonLink to="/" className="btn">Back home</ButtonLink>
         <EditNightLink nightId={night.id} nightName={night.name} className="size-9" />
       </div>
     </>

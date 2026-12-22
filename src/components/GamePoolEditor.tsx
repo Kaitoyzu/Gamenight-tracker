@@ -37,7 +37,7 @@ export function GamePoolEditor({ entries, suggestions, onAdd, onRemove, readOnly
               {e.name}
               {e.played && <span className="text-base text-brown">✓ played</span>}
               {removable && (
-                <button aria-label={`Remove ${e.name}`} className="size-7 cursor-pointer rounded-full bg-ink text-white" onClick={() => onRemove(e.key)}>×</button>
+                <button aria-label={`Remove ${e.name}`} className="btn-remove" onClick={() => onRemove(e.key)}>×</button>
               )}
             </li>
           );

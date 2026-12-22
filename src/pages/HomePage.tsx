@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
+import { ButtonLink } from '@/components/ButtonLink';
 import { EmptyState } from '@/components/EmptyState';
 import { EditNightLink } from '@/components/EditNightLink';
 import { formatDate } from '@/lib/format';
@@ -24,8 +25,8 @@ export default function HomePage() {
         <h1 className="mb-3 text-6xl leading-[1.05]">Long games.<br />Long boi.</h1>
         <p className="mb-7 text-xl">Track every board game of the night and watch the longest dog take the lead.</p>
         <div className="flex items-center gap-4">
-          <Link to="/new" className="btn">Start a new night</Link>
-          {active && <Link to={`/night/${active.id}`} className="btn btn-alt">Resume night</Link>}
+          <ButtonLink to="/new" className="btn">Start a new night</ButtonLink>
+          {active && <ButtonLink to={`/night/${active.id}`} className="btn btn-alt">Resume night</ButtonLink>}
         </div>
         {nights.length > 0 && (
           <button className="mt-7 cursor-pointer text-base underline" onClick={async () => downloadText('long-boi-lounge.json', await exportJson())}>

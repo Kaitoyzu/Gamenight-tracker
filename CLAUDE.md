@@ -2,7 +2,8 @@
 
 - Read `docs/concept.md` and `docs/design-guidelines.md` before changing UI or the data model.
 - Desktop landscape only. No responsive/mobile breakpoints, no touch-specific work.
-- Colors: only theme tokens (`white`, `ink`, `brown`, `tint`, `tint-strong`). Never add colors.
+- Colors: only theme tokens (`white`, `ink`, `brown`, `tint`, `tint-strong`, `espresso` for the hover of
+  primary buttons, `danger*` for delete buttons only). Never add colors.
 - Keep `src/domain` free of React and browser APIs; add tests for rule changes (`npm test`).
 - All persistence goes through `Repository` (`src/storage`). Components never touch `localStorage`.
 - Storage: Postgres via the API in `server/`, wrapped in an offline outbox (`SyncingRepository`).
@@ -11,4 +12,6 @@
 - Schema changes: new numbered SQL file in `server/migrations/`, never edit an applied one.
 - Without a database: `VITE_STORAGE=local` in `.env` uses the old localStorage repository.
 - New dachshund art goes into `src/components/art/Dachshund.tsx`, simple line art, black outline, brown fill.
+- Buttons press like keys (`.btn`, `src/lib/press.ts`). Anything a button triggers waits for the spring-back:
+  pop-ups use `useModalDialog`, screen changes use `ButtonLink` / `useButtonNavigate` (both in `src/`).
 - Before finishing a change: `npm run typecheck && npm test && npm run build`.

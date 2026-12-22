@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
+import { useButtonNavigate } from '@/lib/press';
+import { ButtonLink } from '@/components/ButtonLink';
 import { Divider } from '@/components/Divider';
 import { NightForm, type NightFormValue } from '@/components/NightForm';
 import { GamePoolEditor } from '@/components/GamePoolEditor';
@@ -10,7 +11,7 @@ import { runningNight } from '@/domain/nightEdit';
 export default function NewNightPage() {
   const { snapshot, startNight } = useData();
   const running = runningNight(snapshot.nights);
-  const navigate = useNavigate();
+  const navigate = useButtonNavigate();
   const [form, setForm] = useState<NightFormValue>({ name: '', location: '', players: [] });
   const { name, location, players } = form;
   const [pool, setPool] = useState<string[]>([]);
@@ -37,7 +38,7 @@ export default function NewNightPage() {
         />
       </div>
       <div className="mt-8 flex items-center gap-4">
-        <Link to="/" className="btn btn-alt">Cancel</Link>
+        <ButtonLink to="/" className="btn btn-alt">Cancel</ButtonLink>
         <button
           className="btn" disabled={players.length < 2 || !!running}
           onClick={async () => navigate(`/night/${await startNight({ name, location, playerNames: players, poolNames: pool })}`)}

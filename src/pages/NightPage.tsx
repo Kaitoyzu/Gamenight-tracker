@@ -55,7 +55,7 @@ export default function NightPage() {
         </div>
         <div className="space-y-8">
           {last && (
-            <div className="rounded-2xl border-[3px] border-brown bg-tint px-6 py-[18px]">
+            <div className="rounded-box border-[3px] border-brown bg-tint px-6 py-[18px]">
               <small className="text-[15px] font-bold uppercase tracking-widest text-brown">Latest game</small>
               <h3 className="mb-1 text-3xl font-bold">{names[last.boardGameId]}</h3>
               {rankPlayers(players, [last]).map((r, i) => (

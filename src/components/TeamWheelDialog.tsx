@@ -67,7 +67,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
       style={{ gridTemplateColumns: `repeat(${done ? Math.min(draw.teams.length, 4) : draw.teams.length > 3 ? 2 : 1}, minmax(0, 1fr))` }}
     >
       {draw.teams.map((team, i) => (
-        <li key={i} className={`rounded-2xl border-[3px] border-brown bg-tint ${done ? 'p-6 text-center' : 'px-5 py-3'}`}>
+        <li key={i} className={`rounded-box border-[3px] border-brown bg-tint ${done ? 'p-6 text-center' : 'px-5 py-3'}`}>
           <h3 className="font-bold uppercase tracking-widest text-brown">
             <span className={done ? 'text-2xl' : 'text-lg'}>Team {i + 1}</span>
           </h3>
@@ -84,7 +84,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
   return (
     <dialog
       ref={dialog} onClose={onClose} aria-labelledby="teams-title"
-      className="m-auto w-[min(1100px,94vw)] rounded-2xl border-[3px] border-ink bg-white p-6 text-ink backdrop:bg-ink/60"
+      className="m-auto w-[min(1100px,94vw)] rounded-box border-[3px] border-ink bg-white p-6 text-ink backdrop:bg-ink/60"
     >
       <div className="flex items-center justify-between gap-4">
         <h2 id="teams-title" data-focus={done || undefined} tabIndex={-1} className="text-4xl font-extrabold outline-none">
@@ -107,7 +107,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
                 return (
                   <label
                     key={p.id}
-                    className={`inline-flex cursor-pointer items-center gap-2.5 rounded-full border-[3px] border-ink px-[18px] py-2 text-xl font-bold has-focus-visible:ring-4 has-focus-visible:ring-tint-strong ${on ? 'bg-tint' : 'border-dashed bg-white'}`}
+                    className={`inline-flex cursor-pointer items-center gap-2.5 rounded-box border-[3px] border-ink px-[18px] py-2 text-xl font-bold has-focus-visible:ring-4 has-focus-visible:ring-tint-strong ${on ? 'bg-tint' : 'border-dashed bg-white'}`}
                   >
                     <input
                       type="checkbox" className="size-5 accent-brown" checked={on}

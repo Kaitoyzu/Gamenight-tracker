@@ -36,7 +36,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
     <dialog
       ref={ref}
       aria-labelledby="confirm-title"
-      className="m-auto w-[640px] max-w-[90vw] rounded-3xl border-4 border-ink bg-white p-10 text-ink backdrop:bg-ink/50"
+      className="m-auto w-[640px] max-w-[90vw] rounded-box border-4 border-ink bg-white p-10 text-ink backdrop:bg-ink/50"
       onCancel={(e) => { e.preventDefault(); onCancel(); }}
       onClick={(e) => { if (e.target === ref.current) onCancel(); }}
     >

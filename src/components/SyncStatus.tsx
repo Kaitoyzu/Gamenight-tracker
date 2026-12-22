@@ -46,7 +46,7 @@ export function SyncBanner({ state, snapshot, onRetry, onDiscard }: {
     : '';
   const text = refused ? `${refused} ${waiting}` : waiting ? `${waiting} (${state.error})` : state.error;
   return (
-    <div role="status" className="fixed bottom-5 left-1/2 z-10 max-h-[60vh] w-[min(1000px,94vw)] -translate-x-1/2 overflow-y-auto rounded-2xl border-[3px] border-ink bg-tint px-6 py-3 text-lg">
+    <div role="status" className="fixed bottom-5 left-1/2 z-10 max-h-[60vh] w-[min(1000px,94vw)] -translate-x-1/2 overflow-y-auto rounded-box border-[3px] border-ink bg-tint px-6 py-3 text-lg">
       <div className="flex items-center gap-5 font-bold">
         <span className="flex-1">{text}</span>
         {(n > 0 || rejected.length > 0) && (

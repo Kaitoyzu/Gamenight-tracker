@@ -18,7 +18,7 @@ export default function SummaryPage() {
 
   return (
     <>
-      <div className="flex items-center gap-10 rounded-3xl border-4 border-ink bg-tint px-12 py-8">
+      <div className="flex items-center gap-10 rounded-box border-4 border-ink bg-tint px-12 py-8">
         <Trophy />
         <div>
           <small className="text-lg font-extrabold uppercase tracking-widest text-brown">Winner of the night</small>

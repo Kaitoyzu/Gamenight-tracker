@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  runningNight,
+  canEditResults, runningNight,
   addPlayerToGames, applyPlayerChange, diffPlayers, playersWithScores, removePlayerFromGames, reopen, withDay,
   formatDay, normalizeDay, parseDay,
 } from './nightEdit';
@@ -100,5 +100,21 @@ describe('runningNight', () => {
   it('can leave out the night that is about to be reopened', () => {
     expect(runningNight([night('a', 5), night('b')], 'b')).toBeUndefined();
     expect(runningNight([night('a', 5), night('b')], 'a')?.id).toBe('b');
+  });
+});
+
+describe('canEditResults', () => {
+  const night = { id: 'n', name: '', location: '', date: 1, playerIds: [], gamePoolIds: [] };
+
+  it('allows changing results while the night runs', () => {
+    expect(canEditResults(night)).toBe(true);
+  });
+
+  it('keeps the results of a finished night', () => {
+    expect(canEditResults({ ...night, endedAt: 2 })).toBe(false);
+  });
+
+  it('allows changing results again once the night is reopened', () => {
+    expect(canEditResults(reopen({ ...night, endedAt: 2 }))).toBe(true);
   });
 });

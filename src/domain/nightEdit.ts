@@ -51,6 +51,14 @@ export function runningNight(nights: Night[], except?: string): Night | undefine
   return nights.find((n) => !n.endedAt && n.id !== except);
 }
 
+/**
+ * Results can be added, edited or deleted only while their night is in progress (running or
+ * reopened). A finished night keeps its results; to fix one, reopen the night first.
+ */
+export function canEditResults(night: Night): boolean {
+  return !night.endedAt;
+}
+
 /** Clears `endedAt` so games can be added again. */
 export function reopen(night: Night): Night {
   const { endedAt: _endedAt, ...rest } = night;

@@ -5,14 +5,14 @@ interface Props {
   games: GamePlayed[];
   players: Player[];
   names: Record<string, string>; // boardGameId -> name
-  /** Set on the summary screen, so editing returns there. */
-  fromSummary?: boolean;
+  /** Shows the pencil per result. Only while the night is in progress (see canEditResults). */
+  editable?: boolean;
   /** Shown when there are no games. Screens with their own empty state pass a different hint. */
   emptyText?: string;
 }
 
 /** Results of a night, newest first. The pencil opens the edit screen, where a result can also be deleted. */
-export function GameList({ games, players, names, fromSummary, emptyText = 'No games yet. Time to play.' }: Props) {
+export function GameList({ games, players, names, editable, emptyText = 'No games yet. Time to play.' }: Props) {
   if (!games.length) return <p className="text-xl">{emptyText}</p>;
   const name = (g: GamePlayed) => names[g.boardGameId] ?? 'Game';
   return (
@@ -23,10 +23,9 @@ export function GameList({ games, players, names, fromSummary, emptyText = 'No g
           <span className="flex-1 text-right text-[17px]">
             {players.map((p) => `${p.name} ${g.scores[p.id] ?? 0}`).join(' · ')}
           </span>
-          <PencilLink
-            to={`/night/${g.nightId}/game/${g.id}/edit${fromSummary ? '?from=summary' : ''}`}
-            label={`Edit result of ${name(g)}`} className="size-6"
-          />
+          {editable && (
+            <PencilLink to={`/night/${g.nightId}/game/${g.id}/edit`} label={`Edit result of ${name(g)}`} className="size-6" />
+          )}
         </div>
       ))}
     </div>

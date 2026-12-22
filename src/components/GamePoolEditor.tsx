@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { MAX_TEXT_LENGTH } from '@/domain/limits';
 
 interface Props {
-  entries: { key: string; name: string; played?: boolean }[];
+  /** `removable: false` hides the × (e.g. games played this night). Default: removable. */
+  entries: { key: string; name: string; played?: boolean; removable?: boolean }[];
   suggestions: string[]; // known games not in the pool yet
   onAdd(name: string): void;
   onRemove(key: string): void;
@@ -26,18 +27,21 @@ export function GamePoolEditor({ entries, suggestions, onAdd, onRemove, readOnly
         </>
       )}
       <ul className="my-3.5 flex flex-wrap gap-2.5">
-        {entries.map((e) => (
-          <li
-            key={e.key}
-            className={`inline-flex items-center gap-2.5 rounded-box border-[3px] py-2 pl-[18px] text-xl font-bold ${readOnly ? 'pr-[18px]' : 'pr-2'} ${e.played ? 'border-brown bg-tint' : 'border-ink bg-white'}`}
-          >
-            {e.name}
-            {e.played && <span className="text-base text-brown">✓ played</span>}
-            {!readOnly && (
-              <button aria-label={`Remove ${e.name}`} className="btn-remove" onClick={() => onRemove(e.key)}>×</button>
-            )}
-          </li>
-        ))}
+        {entries.map((e) => {
+          const removable = !readOnly && e.removable !== false;
+          return (
+            <li
+              key={e.key}
+              className={`inline-flex items-center gap-2.5 rounded-box border-[3px] py-2 pl-[18px] text-xl font-bold ${removable ? 'pr-2' : 'pr-[18px]'} ${e.played ? 'border-brown bg-tint' : 'border-ink bg-white'}`}
+            >
+              {e.name}
+              {e.played && <span className="text-base text-brown">✓ played</span>}
+              {removable && (
+                <button aria-label={`Remove ${e.name}`} className="btn-remove" onClick={() => onRemove(e.key)}>×</button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {!readOnly && suggestions.length > 0 && (
         <>

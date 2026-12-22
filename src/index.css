@@ -2,7 +2,7 @@
 
 /* The 3-color rule is enforced here: the default Tailwind palette is removed.
    Only white, ink (black text) and brown (+ two tints and a dark shade of the brown) exist.
-   Brick red for delete buttons is on trial (issue #5) and not in the guidelines yet. */
+   The one exception is brick red, for delete buttons only (see docs/design-guidelines.md). */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -11,7 +11,7 @@
   --color-tint: #efe8e1; /* brown at ~14% */
   --color-tint-strong: #ceb9a6; /* brown at ~42% */
   --color-espresso: #4e3218; /* dark brown: hover of primary buttons */
-  --color-danger: #a33b2b; /* brick red, on trial: delete buttons */
+  --color-danger: #a33b2b; /* brick red: delete buttons only */
   --color-danger-strong: #84291d; /* hover of the red delete button */
   --color-danger-tint: #f6e1dc; /* hover of the white delete button */
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;

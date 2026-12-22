@@ -12,7 +12,10 @@ interface Props {
 export function GameWheelDialog({ games, onUse, onClose }: Props) {
   const [winner, setWinner] = useState<WheelSegment>();
   // showModal() focuses the first button (Close); Enter/Space should spin right away.
-  const { ref: dialog, close } = useModalDialog({ onOpen: (d) => d.querySelector<HTMLButtonElement>('[data-spin]')?.focus() });
+  // preventScroll: the dialog opens at its own top even if Spin is below the fold.
+  const { ref: dialog, close } = useModalDialog({
+    onOpen: (d) => d.querySelector<HTMLButtonElement>('[data-spin]')?.focus({ preventScroll: true }),
+  });
 
   return (
     <dialog

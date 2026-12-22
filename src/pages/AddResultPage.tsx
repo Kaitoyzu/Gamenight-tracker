@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useNight } from '@/data/useNight';
 import { useButtonNavigate } from '@/lib/press';
@@ -7,8 +7,9 @@ import { ButtonLink } from '@/components/ButtonLink';
 import { Divider } from '@/components/Divider';
 import { TeamWheelDialog } from '@/components/TeamWheelDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MAX_SCORE, MAX_TEXT_LENGTH, parseScore } from '@/domain/limits';
+import { MAX_SCORE, MAX_TEXT_LENGTH, MIN_SCORE, parseScore } from '@/domain/limits';
 import { knownPoolIds, quickPicks, sameName, suggestedNames } from '@/domain/pool';
+import { canEditResults } from '@/domain/nightEdit';
 
 /**
  * Mouse + keyboard scoring: number fields, Tab/Enter to move on, big +/- buttons.
@@ -19,7 +20,6 @@ export default function AddResultPage() {
   const data = useNight(id);
   const { snapshot, addGame, updateGame, deleteGame } = useData();
   const navigate = useButtonNavigate();
-  const [query] = useSearchParams();
   const editing = data?.games.find((g) => g.id === gameId);
   // The game wheel passes the id of its winner along in the navigation state.
   const wheelPick = (useLocation().state as { boardGameId?: string } | null)?.boardGameId;
@@ -41,15 +41,19 @@ export default function AddResultPage() {
   }, []);
   if (!data) return <Navigate to="/" replace />;
   const { night, players, games, names, ranked } = data;
-  const back = `/night/${night.id}${gameId && query.get('from') === 'summary' ? '/summary' : ''}`;
+  // Results of a finished night stay as they are; reopen the night (edit-night screen) to change them.
+  if (!canEditResults(night)) return <Navigate to={`/night/${night.id}/summary`} replace />;
+  const back = `/night/${night.id}`;
   if (gameId && !editing) return <Navigate to={back} replace />;
   const picks = quickPicks(knownPoolIds(night.gamePoolIds, snapshot.boardGames), games);
 
   const num = (pid: string) => parseScore(scores[pid] ?? '0');
   const step = (pid: string, d: number) => setScores((s) => ({ ...s, [pid]: String(parseScore(String(num(pid) + d))) }));
-  // Keep partial input like "-" or "" while typing, but never more than the server accepts.
-  const type = (pid: string, text: string) =>
-    setScores((s) => ({ ...s, [pid]: Math.abs(parseInt(text, 10)) > MAX_SCORE ? String(parseScore(text)) : text }));
+  // Keep an empty field while typing; a negative or too large number (e.g. pasted) becomes the nearest allowed score.
+  const type = (pid: string, text: string) => {
+    const n = parseInt(text, 10);
+    setScores((s) => ({ ...s, [pid]: n < MIN_SCORE || n > MAX_SCORE ? String(parseScore(text)) : text }));
+  };
   const save = async () => {
     if (!gameName.trim()) return gameRef.current?.focus();
     const points = Object.fromEntries(players.map((p) => [p.id, num(p.id)]));
@@ -115,10 +119,13 @@ export default function AddResultPage() {
               <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="btn btn-alt btn-step" onClick={() => step(p.id, -1)}>−</button>
               <input
                 ref={(el) => { inputs.current[i] = el; }}
-                type="number" min={-MAX_SCORE} max={MAX_SCORE} step={1}
+                type="number" min={MIN_SCORE} max={MAX_SCORE} step={1}
                 className="field no-spinner !w-[140px] text-center !text-4xl font-extrabold" value={scores[p.id] ?? '0'}
                 onChange={(e) => type(p.id, e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); i < players.length - 1 ? focusInput(i + 1) : save(); } }}
+                onKeyDown={(e) => {
+                  if (e.key === '-') e.preventDefault(); // no negative points
+                  if (e.key === 'Enter') { e.preventDefault(); i < players.length - 1 ? focusInput(i + 1) : save(); }
+                }}
               />
               <button tabIndex={-1} aria-label={`Plus for ${p.name}`} className="btn btn-alt btn-step" onClick={() => step(p.id, 1)}>+</button>
             </div>

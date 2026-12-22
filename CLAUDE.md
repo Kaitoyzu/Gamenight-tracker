@@ -2,7 +2,8 @@
 
 - Read `docs/concept.md` and `docs/design-guidelines.md` before changing UI or the data model.
 - Desktop landscape only. No responsive/mobile breakpoints, no touch-specific work.
-- Colors: only theme tokens (`white`, `ink`, `brown`, `tint`, `tint-strong`). Never add colors.
+- Colors: only theme tokens (`white`, `ink`, `brown`, `tint`, `tint-strong`, `espresso` for the hover of
+  primary buttons, `danger*` for delete buttons only). Never add colors.
 - Keep `src/domain` free of React and browser APIs; add tests for rule changes (`npm test`).
 - All persistence goes through `Repository` (`src/storage`). Components never touch `localStorage`.
 - Storage: Postgres via the API in `server/`, wrapped in an offline outbox (`SyncingRepository`).

@@ -36,8 +36,10 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
 
   // Move the focus along with the stage. On the result it goes to the heading, not to a button,
   // so that one Enter too many does not throw the teams away.
-  const focusStage = (d: HTMLDialogElement) => d.querySelector<HTMLElement>(stage === 'draw' ? '[data-spin]' : '[data-focus]')?.focus();
-  const { ref: dialog, close } = useModalDialog({ onOpen: focusStage });
+  const focusStage = (d: HTMLDialogElement, options?: FocusOptions) =>
+    d.querySelector<HTMLElement>(stage === 'draw' ? '[data-spin]' : '[data-focus]')?.focus(options);
+  // When opening, keep the dialog at its own top; later stages may scroll to the focused control.
+  const { ref: dialog, close } = useModalDialog({ onOpen: (d) => focusStage(d, { preventScroll: true }) });
   useEffect(() => {
     if (dialog.current?.open) focusStage(dialog.current);
   }, [stage, draw?.round]);

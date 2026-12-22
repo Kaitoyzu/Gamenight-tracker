@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { emptySnapshot, type BoardGame, type Night, type Player, type Snapshot } from '@/domain/types';
 import { canRemoveFromPool, resolveBoardGames, sameName } from '@/domain/pool';
-import { applyPlayerChange, reopen, runningNight } from '@/domain/nightEdit';
+import { applyPlayerChange, canEditResults, reopen, runningNight } from '@/domain/nightEdit';
 import { editGame, findBoardGame } from '@/domain/gameEdit';
 import { repository, sync, type SyncState } from '@/storage';
 import { newId } from '@/lib/id';
@@ -80,6 +80,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return { players, playerIds };
   };
 
+  /** The screens send finished nights to their summary; this keeps the rule even if one of them does not. */
+  const assertResultsEditable = (nightId: string) => {
+    const n = ref.current.nights.find((x) => x.id === nightId);
+    if (n && !canEditResults(n)) throw new Error('Results of a finished night cannot be changed; reopen the night first');
+  };
+
   /** The board game for a typed name, created if unknown. */
   const resolveBoardGame = async (name: string, currentId?: string) => {
     const known = findBoardGame(ref.current.boardGames, name, currentId);
@@ -104,6 +110,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return night.id;
     },
     async addGame(nightId, gameName, scores) {
+      assertResultsEditable(nightId);
       const s = ref.current;
       const { ids: [boardGameId], created } = resolveBoardGames(s.boardGames, [gameName], newId);
       for (const bg of created) await repository.saveBoardGame(bg);
@@ -114,6 +121,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     async updateGame(gameId, gameName, scores) {
       const old = ref.current.games.find((g) => g.id === gameId);
       if (!old) return;
+      assertResultsEditable(old.nightId);
       const { boardGame, boardGames } = await resolveBoardGame(gameName, old.boardGameId);
       const game = editGame(old, boardGame.id, scores);
       await repository.saveGame(game);
@@ -121,6 +129,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       commit({ ...s, boardGames, games: s.games.map((g) => (g.id === gameId ? game : g)) });
     },
     async deleteGame(gameId) {
+      const old = ref.current.games.find((g) => g.id === gameId);
+      if (old) assertResultsEditable(old.nightId);
       await repository.deleteGame(gameId);
       const s = ref.current;
       commit({ ...s, games: s.games.filter((g) => g.id !== gameId) });

@@ -80,7 +80,10 @@ function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useN
         title={`Remove ${confirming?.length === 1 ? 'player' : 'players'}?`}
         confirmLabel="Remove and save"
         onCancel={() => setConfirming(null)}
-        onConfirm={async () => { setConfirming(null); await save(); }}
+        onConfirm={async () => {
+          // Saving goes to another screen, which removes the pop-up. Close it only if saving fails.
+          try { await save(); } catch (e) { setConfirming(null); throw e; }
+        }}
       >
         <p>
           <b>{names(confirming ?? [])}</b> already {confirming?.length === 1 ? 'has' : 'have'} points tonight.

@@ -108,7 +108,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
                 return (
                   <label
                     key={p.id}
-                    className={`inline-flex cursor-pointer items-center gap-2.5 rounded-box border-[3px] border-ink px-[18px] py-2 text-xl font-bold has-focus-visible:ring-4 has-focus-visible:ring-tint-strong ${on ? 'bg-tint' : 'border-dashed bg-white'}`}
+                    className={`inline-flex cursor-pointer items-center gap-2.5 rounded-box border-[3px] border-ink px-[18px] py-2 text-xl font-bold ${on ? 'bg-tint' : 'border-dashed bg-white'}`}
                   >
                     <input
                       type="checkbox" className="size-5 accent-brown" checked={on}

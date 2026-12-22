@@ -14,7 +14,8 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
     // showModal() focuses the first button (Close); Enter/Space should spin right away.
-    dialog.current?.querySelector<HTMLButtonElement>('[data-spin]')?.focus();
+    // preventScroll: the dialog opens at its own top even if Spin is below the fold.
+    dialog.current?.querySelector<HTMLButtonElement>('[data-spin]')?.focus({ preventScroll: true });
   }, []);
 
   return (

@@ -18,5 +18,7 @@
   Full-size originals: `docs/External_Resources/Gemini assets/`.
 - Buttons press like keys (`.btn`, `src/lib/press.ts`). Anything a button triggers waits for the spring-back:
   pop-ups use `useModalDialog`, screen changes use `ButtonLink` / `useButtonNavigate` (both in `src/`).
+- `.btn-lg` is only for the main action of a screen. No dachshund pictures on buttons, only small hints like the paw
+  in the moon of "Start a new night" (`StartNightLink.tsx`).
 - Keyboard focus: one `:focus-visible` rule in `src/index.css` covers everything. No focus styles per component.
 - Before finishing a change: `npm run typecheck && npm test && npm run build`.

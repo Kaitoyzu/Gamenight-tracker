@@ -30,7 +30,10 @@ The design targets wide landscape screens only.
 3. SCREENS
 ----------
 First sketch (v1):
-1. Home: start a new night, list of past nights
+1. Home: a calm landing page in one centered column: dachshund, tracker name, "Start a new
+   night". "Past nights" stands at the lower edge of the window, the list starts right below it.
+   Sizes scale with the window width. No header line here,
+   since the name is already on the page (issue #46).
 2. Night in progress: running leaderboard, current game, "add game result" button
 3. Add result: pick the game, then adjust points per player with a +/- control
    behind each player's name

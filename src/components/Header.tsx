@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { LogoDog } from './art/Dachshund';
 
+/** Header line of every screen except the start page, which shows the name and the dog in large (App.tsx). */
 export function Header() {
   return (
     <header className="flex items-center border-b-2 border-ink px-14 py-5">

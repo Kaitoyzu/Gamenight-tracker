@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ButtonLink } from './ButtonLink';
 
-/** Left and top in %, size in px. Placed around the label, never behind it. */
+/** Left and top in %, size in `--u` (index.css). Placed around the label, never behind it. */
 const STARS = [[6, 26, 16], [12, 66, 11], [3, 74, 9], [27, 13, 9], [60, 13, 10], [72, 86, 11], [44, 88, 8]];
 
 /**
@@ -16,7 +16,7 @@ export function StartNightLink() {
         {STARS.map(([left, top, size], i) => (
           <svg
             key={i} viewBox="0 0 20 20" className="night-star"
-            style={{ '--n': i, left: `${left}%`, top: `calc(${top}% - ${size / 2}px)`, width: size, height: size } as CSSProperties}
+            style={{ '--n': i, left: `${left}%`, top: `calc(${top}% - ${size / 2} * var(--u))`, width: `calc(${size} * var(--u))`, height: `calc(${size} * var(--u))` } as CSSProperties}
           >
             <path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4Z" />
           </svg>

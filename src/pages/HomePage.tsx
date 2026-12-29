@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
+import { DachshundBar } from '@/components/art/Dachshund';
 import { ButtonLink } from '@/components/ButtonLink';
 import { EmptyState } from '@/components/EmptyState';
 import { StartNightLink } from '@/components/StartNightLink';
@@ -21,22 +22,22 @@ export default function HomePage() {
   };
 
   return (
-    <div className="grid grid-cols-[1fr_1.3fr] items-start gap-16">
-      <div>
-        <h1 className="mb-3 text-6xl leading-[1.05]">Long games.<br />Long boi.</h1>
-        <p className="mb-7 text-xl">Track every board game of the night and watch the longest dog take the lead.</p>
-        <div className="flex flex-wrap items-center gap-4">
-          <StartNightLink />
-          {active && <ButtonLink to={`/night/${active.id}`} className="btn btn-alt">Resume night</ButtonLink>}
+    <>
+      {/* Fills the window exactly: "Past nights" shows at its lower edge that there is more, the list
+          itself starts right below, so no cut-off tiles are visible. Sizes scale with the window (--u). */}
+      <div className="-mt-10 flex min-h-screen flex-col items-center pt-8 pb-12 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center pb-8">
+          <div className="mb-[calc(14*var(--u))] w-[calc(260*var(--u))] [--dog-h:calc(89*var(--u))]"><DachshundBar pct={100} /></div>
+          <h1 className="text-[length:calc(104*var(--u))] leading-none tracking-[-0.035em]">Long Boi Lounge</h1>
+          <p className="mt-[calc(20*var(--u))] text-[length:calc(28*var(--u))] leading-[1.35]">Track every board game of the night and watch the longest dog take the lead.</p>
+          <div className="mt-[calc(56*var(--u))] flex flex-col items-center gap-[calc(22*var(--u))]">
+            <StartNightLink />
+            {active && <ButtonLink to={`/night/${active.id}`} className="btn btn-alt">Resume night</ButtonLink>}
+          </div>
         </div>
-        {nights.length > 0 && (
-          <button className="mt-7 cursor-pointer text-base underline" onClick={async () => downloadText('long-boi-lounge.json', await exportJson())}>
-            Export history (JSON)
-          </button>
-        )}
+        <h2 id="past-nights" className="text-2xl font-bold">Past nights</h2>
       </div>
-      <div>
-        <h2 className="mb-4 text-3xl font-bold">Past nights</h2>
+      <section aria-labelledby="past-nights" className="mx-auto max-w-[1000px] pt-1">
         {nights.length === 0 ? (
           <EmptyState text="No nights yet. Time to play." />
         ) : (
@@ -58,7 +59,14 @@ export default function HomePage() {
             );
           })
         )}
-      </div>
-    </div>
+        {nights.length > 0 && (
+          <div className="mt-7 text-center">
+            <button className="cursor-pointer text-base underline" onClick={async () => downloadText('long-boi-lounge.json', await exportJson())}>
+              Export history (JSON)
+            </button>
+          </div>
+        )}
+      </section>
+    </>
   );
 }

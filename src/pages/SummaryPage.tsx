@@ -26,7 +26,7 @@ export default function SummaryPage() {
           <h1 className="my-1 text-7xl">{games.length ? winners.map((w) => w.player.name).join(' & ') : 'No winner yet'}</h1>
           <div className="text-[26px] font-bold">{winners[0]?.points ?? 0} points · {games.length} games</div>
         </div>
-        <div className="flex-1"><DachshundBar pct={100} lead /></div>
+        <div className="flex-1"><DachshundBar pct={100} /></div>
       </div>
       <Divider />
       <h2 className="mb-4 text-3xl font-bold">Final standings</h2>

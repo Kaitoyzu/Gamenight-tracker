@@ -73,8 +73,8 @@ export function Wheel({ segments, onResult, onSpinStart, pick, spinLabel = 'Spin
 
   return (
     <div className="flex flex-col items-center gap-5">
-      <div className="relative w-[min(560px,55vh)] min-w-[360px] pt-12">
-        <DachshundPointer className="absolute left-1/2 top-0 z-10 h-[84px] w-14 -translate-x-1/2" />
+      <div className="relative w-[min(560px,55vh)] min-w-[360px] pt-[52px]">
+        <DachshundPointer className="absolute left-1/2 top-0 z-10 h-[84px] max-w-none -translate-x-1/2" />
         <svg
           className="block w-full cursor-pointer" viewBox="-206 -206 412 412" onClick={spin}
           role="img" aria-label={`Wheel with ${segments.map((s) => s.label).join(', ')}`}

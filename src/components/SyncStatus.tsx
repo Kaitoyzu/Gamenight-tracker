@@ -6,7 +6,7 @@ import type { RejectedChange, SyncState } from '@/storage';
 export function LoadErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="grid place-items-center gap-4 py-32 text-center">
-      <DachshundHead className="h-24 w-28" />
+      <DachshundHead />
       <p className="text-2xl font-bold">Can't reach the kennel.</p>
       <p className="text-lg">{message}. Check that the server is running and the network is up.</p>
       <button className="btn mt-2" onClick={onRetry}>Try again</button>

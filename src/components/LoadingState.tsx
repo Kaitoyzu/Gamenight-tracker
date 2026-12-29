@@ -4,7 +4,7 @@ import { DachshundHead } from './art/Dachshund';
 export function LoadingState() {
   return (
     <div className="grid place-items-center py-32 text-2xl font-bold">
-      <DachshundHead className="sniff h-24 w-28" />
+      <DachshundHead className="sniff mb-4 h-20" />
       Sniffing around…
     </div>
   );

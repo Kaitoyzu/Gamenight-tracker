@@ -2,7 +2,8 @@
 
 /* The 3-color rule is enforced here: the default Tailwind palette is removed.
    Only white, ink (black text) and brown (+ two tints and a dark shade of the brown) exist.
-   The one exception is brick red, for delete buttons only (see docs/design-guidelines.md). */
+   The one exception is brick red, for delete buttons only (see docs/design-guidelines.md).
+   Illustrations (components/art) have their own colors. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -16,7 +17,7 @@
   --color-danger-tint: #f6e1dc; /* hover of the white delete button */
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   /* One corner radius for every box, button and chip (`rounded-box`). Change it here only.
-     Circles (× buttons) stay `rounded-full`; the dachshund art keeps its own curves. */
+     Circles (× buttons) stay `rounded-full`. */
   --radius-box: 8px;
 }
 
@@ -108,15 +109,22 @@ dialog[data-closing]::backdrop { animation: backdrop-out 150ms ease-in both; }
   dialog, dialog::backdrop { animation: none !important; }
 }
 
-/* Stretching dachshund: tail + body (flexes with points) + head. */
-.dog { --fill: var(--color-tint-strong); display: flex; align-items: flex-end; height: 100px; padding-bottom: 16px; transition: width 0.5s ease; }
-.dog.lead { --fill: var(--color-brown); }
-.dog-tail { width: 30px; height: 46px; margin-right: -4px; flex: none; }
-.dog-body { position: relative; flex: 1; min-width: 30px; height: 46px; background: var(--fill); border: 4px solid var(--color-ink); border-radius: 26px; }
-.dog-body::before, .dog-body::after { content: ''; position: absolute; bottom: -20px; width: 18px; height: 20px; background: var(--fill); border: 4px solid var(--color-ink); border-top: 0; border-radius: 0 0 8px 8px; }
-.dog-body::before { left: 11%; }
-.dog-body::after { right: 11%; }
-.dog-head { width: 88px; height: 70px; margin-left: -8px; flex: none; }
+/* Stretching dachshund. Rear and front are pictures of fixed size, the body fills the gap between them.
+   Only the body's outline and base color stretch; the fur (::after) repeats at its natural size, so a
+   long dog looks long and not like a stretched picture. Rear and front fade out over the ends of the
+   body. The two offsets belong to the pictures: change them only together with new art. */
+.dog { --dog-min: 226px; position: relative; height: 100px; min-width: var(--dog-min); transition: width 0.5s ease; }
+.dog > * { position: absolute; top: 0; height: 100px; max-width: none; }
+.dog-rear { left: 0; }
+.dog-front { right: 0; }
+.dog-body { left: 97.45px; right: 106.93px; background: url('./components/art/img/dog-body.webp') 0 0 / 100% 100% no-repeat; }
+.dog-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./components/art/img/dog-fur.webp') 0 0 / auto 100px repeat-x;
+  mask: url('./components/art/img/dog-body-mask.webp') 0 0 / 100% 100% no-repeat;
+}
 
 @keyframes sniff { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
 .sniff { animation: sniff 1s ease-in-out infinite; }

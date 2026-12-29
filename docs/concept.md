@@ -88,20 +88,22 @@ Fixed rules:
 - Clean and minimal UI.
 - Everything follows a dachshund theme.
 - Maximum 3 colors: white background, black text, brown for highlights.
-  One exception: brick red, used only for delete buttons.
+  One exception: brick red, used only for delete buttons. Illustrations (dachshunds,
+  trophy) may have their own colors (issue #1).
 - Dachshund icons/images are placed strategically, to keep the theme without
   cluttering the minimal look.
 
 Design ideas within those rules (the theme leans on "the long body"):
 - Leaderboard: each player is a dachshund whose body stretches horizontally in
-  proportion to their points. The longest dog is winning.
-- Winner of the night: a dachshund with a small trophy or ribbon in brown.
+  proportion to their points. The longest dog is winning. All dogs look the same;
+  only the length differs, for now also for the leader (issue #1).
+- Winner of the night: a dachshund with a trophy, drawn like a child's crayon picture.
 - Empty states: a sleeping dachshund ("No games yet. Time to play.").
 - Loading states: a sniffing dachshund.
 - Dividers: a thin line with a tail and a nose at the ends.
 - Avatars (later, with profiles): default dachshund silhouette; uploaded profile pics get a brown ring.
-- Icons: simple line art in black with brown fills, one clean typeface, generous
-  whitespace.
+- Dachshund art: one illustrated dog, chocolate and tan with a black outline (issue #1).
+- One clean typeface, generous whitespace.
 - Rankings and states: use brown tints and black weight instead of adding new
   colors (e.g. for errors or success), to respect the 3-color limit.
 - Scoring input: designed for mouse and keyboard. Number fields with keyboard

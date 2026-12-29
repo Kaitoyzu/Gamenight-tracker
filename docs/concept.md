@@ -34,6 +34,9 @@ First sketch (v1):
    night". "Past nights" stands at the lower edge of the window, the list starts right below it.
    Sizes scale with the window width. No header line here,
    since the name is already on the page (issue #46).
+   The history is a table with one line per night: a running night first and highlighted, then the
+   newest first. It shows 10 finished nights, "Show all" opens the rest. A night without games has
+   no winner and shows "No games" (issue #3).
 2. Night in progress: running leaderboard, current game, "add game result" button
 3. Add result: pick the game, then adjust points per player with a +/- control
    behind each player's name

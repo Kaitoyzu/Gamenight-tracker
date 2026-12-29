@@ -117,8 +117,24 @@
   /* Small round × that removes a chip (players, game pool). A circle on purpose, no shadow. */
   .btn-remove { @apply size-7 shrink-0 cursor-pointer rounded-full bg-ink leading-none text-white hover:bg-brown; }
   .field { @apply w-full rounded-box border-[3px] border-ink bg-white px-4 py-3.5 text-[22px]; }
-  .card { @apply mb-3.5 flex cursor-pointer items-center gap-5 rounded-box border-[3px] border-ink bg-white px-6 py-5 hover:bg-tint; }
-  .tag { @apply rounded-box border-2 border-brown px-3 py-0.5 text-[15px] font-bold text-brown; }
+
+  /* Past nights (HistoryTable.tsx): one grid per row, so all rows share the columns. The link in the
+     name cell is stretched over the whole row; the pencil lies above it. */
+  .history { @apply block text-lg/[1.45]; }
+  .history :is(thead, tbody) { @apply block; }
+  .history tr {
+    @apply relative grid items-center gap-x-5 border-b-2 border-tint px-3.5 py-[5.5px];
+    grid-template-columns: 108px minmax(0, 1.5fr) minmax(0, 0.8fr) 66px 62px minmax(0, 1fr) 34px;
+  }
+  .history :is(th, td) { @apply min-w-0 p-0; }
+  .history th:not(.text-right) { @apply text-left; }
+  .history thead tr { @apply border-b-[3px] border-ink py-1.5 text-[15px] font-bold; }
+  .history tbody tr:hover { @apply bg-tint; }
+  .history tbody tr:hover .history-link { @apply underline; }
+  .history .is-running { @apply my-2.5 rounded-box border-2 border-brown bg-tint; }
+  .history-link { @apply block; }
+  .history-link::after { content: ''; @apply absolute inset-0; }
+
   .label { @apply mb-1.5 block text-lg font-bold; }
 }
 

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { ButtonLink } from '@/components/ButtonLink';
 import { EmptyState } from '@/components/EmptyState';
+import { StartNightLink } from '@/components/StartNightLink';
 import { EditNightLink } from '@/components/EditNightLink';
 import { formatDate } from '@/lib/format';
 import { downloadText } from '@/lib/download';
@@ -24,8 +25,8 @@ export default function HomePage() {
       <div>
         <h1 className="mb-3 text-6xl leading-[1.05]">Long games.<br />Long boi.</h1>
         <p className="mb-7 text-xl">Track every board game of the night and watch the longest dog take the lead.</p>
-        <div className="flex items-center gap-4">
-          <ButtonLink to="/new" className="btn">Start a new night</ButtonLink>
+        <div className="flex flex-wrap items-center gap-4">
+          <StartNightLink />
           {active && <ButtonLink to={`/night/${active.id}`} className="btn btn-alt">Resume night</ButtonLink>}
         </div>
         {nights.length > 0 && (

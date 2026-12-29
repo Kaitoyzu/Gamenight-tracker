@@ -40,7 +40,7 @@ export default function NewNightPage() {
       <div className="mt-8 flex items-center gap-4">
         <ButtonLink to="/" className="btn btn-alt">Cancel</ButtonLink>
         <button
-          className="btn" disabled={players.length < 2 || !!running}
+          className="btn btn-lg" disabled={players.length < 2 || !!running}
           onClick={async () => navigate(`/night/${await startNight({ name, location, playerNames: players, poolNames: pool })}`)}
         >
           Start night

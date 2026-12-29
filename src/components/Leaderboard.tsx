@@ -42,21 +42,18 @@ export function Leaderboard({ ranked, from, onPlayed }: Props) {
 
   return (
     <div className="mb-6 mt-2">
-      {shown.map((r, i) => {
-        const lead = r.points === shown[0].points && r.points > 0;
-        return (
-          <div
-            key={r.player.id}
-            ref={(el) => { if (el) rows.current.set(r.player.id, el); else rows.current.delete(r.player.id); }}
-            className="grid grid-cols-[70px_260px_1fr_150px] items-center gap-4 border-b-2 border-tint py-2.5"
-          >
-            <div className={`text-center text-[40px] font-extrabold ${i === 0 ? 'text-brown' : ''}`}>{i + 1}</div>
-            <div className="truncate text-[34px] font-extrabold">{r.player.name}</div>
-            <div className="h-[100px]"><DachshundBar pct={barPercent(r.points, max)} lead={lead} /></div>
-            <div className={`text-right text-[56px] font-extrabold tracking-tight ${i === 0 ? 'text-brown' : ''}`}>{r.points}</div>
-          </div>
-        );
-      })}
+      {shown.map((r, i) => (
+        <div
+          key={r.player.id}
+          ref={(el) => { if (el) rows.current.set(r.player.id, el); else rows.current.delete(r.player.id); }}
+          className="grid grid-cols-[70px_260px_1fr_150px] items-center gap-4 border-b-2 border-tint py-2.5"
+        >
+          <div className={`text-center text-[40px] font-extrabold ${i === 0 ? 'text-brown' : ''}`}>{i + 1}</div>
+          <div className="truncate text-[34px] font-extrabold">{r.player.name}</div>
+          <div className="h-[100px]"><DachshundBar pct={barPercent(r.points, max)} /></div>
+          <div className={`text-right text-[56px] font-extrabold tracking-tight ${i === 0 ? 'text-brown' : ''}`}>{r.points}</div>
+        </div>
+      ))}
     </div>
   );
 }

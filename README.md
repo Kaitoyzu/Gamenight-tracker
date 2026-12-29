@@ -107,7 +107,7 @@ src/
   domain/       Pure types + scoring rules (no React, no browser APIs). Unit-tested.
   storage/      Repository interface; API repository with offline outbox; localStorage repository.
   data/         DataProvider (app state + actions) and useNight hook.
-  components/   Reusable UI; components/art/ holds all dachshund SVGs.
+  components/   Reusable UI; components/art/ holds all dachshund pictures.
   pages/        One file per route (Home, NewNight, Night, AddResult, Summary).
   lib/          Small helpers (ids, dates, download).
 server/       Node API over Postgres (no framework), migrations/ with numbered SQL files.

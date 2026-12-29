@@ -26,7 +26,7 @@ export function nightWinners(ranked: RankedPlayer[]): RankedPlayer[] {
   return ranked.filter((r) => r.points === ranked[0].points);
 }
 
-/** Dog length in percent of the track; a minimum keeps 0/negative scores visible. */
-export function barPercent(points: number, max: number, min = 14): number {
-  return Math.max(min, Math.round((Math.max(0, points) / Math.max(1, max)) * 100));
+/** Dog length from 0 (shortest dog) to 100 (longest), in proportion to the points. */
+export function barPercent(points: number, max: number): number {
+  return Math.round((Math.max(0, points) / Math.max(1, max)) * 100);
 }

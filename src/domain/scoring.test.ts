@@ -23,8 +23,10 @@ describe('scoring', () => {
     const ranked = rankPlayers(players, [game({ a: 2, b: 2 })]);
     expect(nightWinners(ranked)).toHaveLength(2);
   });
-  it('keeps a minimum bar length', () => {
-    expect(barPercent(0, 10)).toBe(14);
+  it('makes bar lengths proportional to the points', () => {
+    expect(barPercent(0, 10)).toBe(0);
+    expect(barPercent(1, 10)).toBe(10); // low scores still differ from each other
+    expect(barPercent(0, 0)).toBe(0);
     expect(barPercent(10, 10)).toBe(100);
   });
 });

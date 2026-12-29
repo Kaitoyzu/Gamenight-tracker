@@ -11,7 +11,11 @@
   Background: `docs/adr/0001-persistent-storage.md`.
 - Schema changes: new numbered SQL file in `server/migrations/`, never edit an applied one.
 - Without a database: `VITE_STORAGE=local` in `.env` uses the old localStorage repository.
-- New dachshund art goes into `src/components/art/Dachshund.tsx`, simple line art, black outline, brown fill.
+- Dachshund art: illustrated pictures in `src/components/art/img/` (WebP, transparent background, about 3x the
+  shown size), used only through `src/components/art/Dachshund.tsx`. Illustrations may have their own colors.
+  Same look for every dog: chocolate and tan coat, black outline. The leaderboard dog is built from parts (`.dog` in
+  `src/index.css`): the fur repeats at its natural size, never stretch a picture of fur.
+  Full-size originals: `docs/External_Resources/Gemini assets/`.
 - Buttons press like keys (`.btn`, `src/lib/press.ts`). Anything a button triggers waits for the spring-back:
   pop-ups use `useModalDialog`, screen changes use `ButtonLink` / `useButtonNavigate` (both in `src/`).
 - Keyboard focus: one `:focus-visible` rule in `src/index.css` covers everything. No focus styles per component.

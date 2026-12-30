@@ -23,7 +23,7 @@ export default function HomePage() {
           <h1 className="text-[length:calc(104*var(--u))] leading-none tracking-[-0.035em]">{copy.app.name}</h1>
           <p className="mt-[calc(20*var(--u))] text-[length:calc(28*var(--u))] leading-[1.35]">{copy.home.subtitle}</p>
           <div className="mt-[calc(56*var(--u))] flex flex-col items-center gap-[calc(22*var(--u))]">
-            <StartNightLink />
+            <StartNightLink blocked={!!active} />
             {active && <ButtonLink to={`/night/${active.id}`} className="btn btn-alt">{copy.home.resume}</ButtonLink>}
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
@@ -65,21 +66,22 @@ export default function AddResultPage() {
     await updateGame(editing.id, gameName, points);
     navigate(back, { state: { from } });
   };
+  const deleteBody = editing && copy.result.deleteBody(players.map((p) => `${p.name} ${editing.scores[p.id] ?? 0}`).join(' · '));
   const focusInput = (i: number) => { inputs.current[i]?.focus(); inputs.current[i]?.select(); };
 
   return (
     <>
       <div className="flex items-center gap-4">
         <div className="flex-1">
-          <h1 className="mb-3 text-6xl">{editing ? 'Edit game result' : 'Add game result'}</h1>
-          <p className="text-xl">Pick the game, then set points per player. Tab or Enter moves on.</p>
+          <h1 className="mb-3 text-6xl">{editing ? copy.result.editTitle : copy.result.addTitle}</h1>
+          <p className="text-xl">{copy.result.intro}</p>
         </div>
-        <button type="button" className="btn btn-alt" onClick={() => setMakingTeams(true)}>Make teams</button>
+        <button type="button" className="btn btn-alt" onClick={() => setMakingTeams(true)}>{copy.result.makeTeams}</button>
       </div>
       <Divider />
-      <label className="label" htmlFor="gn">Board game</label>
+      <label className="label" htmlFor="gn">{copy.result.game}</label>
       <input
-        id="gn" ref={gameRef} className="field max-w-[600px]" maxLength={MAX_TEXT_LENGTH} list="games" autoComplete="off" placeholder="e.g. Catan"
+        id="gn" ref={gameRef} className="field max-w-[600px]" maxLength={MAX_TEXT_LENGTH} list="games" autoComplete="off" placeholder={copy.result.gameExample}
         value={gameName} onChange={(e) => setGameName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); focusInput(0); } }}
       />
@@ -88,7 +90,7 @@ export default function AddResultPage() {
       </datalist>
       {picks.length > 0 && (
         <div className="mt-4">
-          <span className="label">From tonight’s pool</span>
+          <span className="label">{copy.result.fromPool}</span>
           <div className="flex flex-wrap gap-2.5">
             {picks.map(({ boardGameId, played }) => {
               const name = names[boardGameId];
@@ -99,7 +101,7 @@ export default function AddResultPage() {
                   className={`cursor-pointer rounded-box border-[3px] px-[18px] py-2 text-xl font-bold ${selected ? 'border-ink bg-brown text-white' : played ? 'border-dashed border-ink hover:bg-tint' : 'border-ink hover:bg-tint'}`}
                   onClick={() => { setGameName(name); focusInput(0); }}
                 >
-                  {name}{played && <span className="font-normal"> · ✓ played</span>}
+                  {name}{played && <span className="font-normal"> · {copy.common.played}</span>}
                 </button>
               );
             })}
@@ -112,11 +114,11 @@ export default function AddResultPage() {
             <div className="flex min-w-0 items-center gap-3">
               <span className="truncate text-[32px] font-extrabold">{p.name}</span>
               {teamOf[p.id] && (
-                <span className="shrink-0 rounded-box bg-tint-strong px-3.5 py-1 text-lg font-bold">Team {teamOf[p.id]}</span>
+                <span className="shrink-0 rounded-box bg-tint-strong px-3.5 py-1 text-lg font-bold">{copy.teams.team(teamOf[p.id])}</span>
               )}
             </div>
             <div className="flex items-center gap-2.5">
-              <button tabIndex={-1} aria-label={`Minus for ${p.name}`} className="btn btn-alt btn-step" onClick={() => step(p.id, -1)}>−</button>
+              <button tabIndex={-1} aria-label={copy.result.minus(p.name)} className="btn btn-alt btn-step" onClick={() => step(p.id, -1)}>−</button>
               <input
                 ref={(el) => { inputs.current[i] = el; }}
                 type="number" min={MIN_SCORE} max={MAX_SCORE} step={1}
@@ -127,23 +129,23 @@ export default function AddResultPage() {
                   if (e.key === 'Enter') { e.preventDefault(); i < players.length - 1 ? focusInput(i + 1) : save(); }
                 }}
               />
-              <button tabIndex={-1} aria-label={`Plus for ${p.name}`} className="btn btn-alt btn-step" onClick={() => step(p.id, 1)}>+</button>
+              <button tabIndex={-1} aria-label={copy.result.plus(p.name)} className="btn btn-alt btn-step" onClick={() => step(p.id, 1)}>+</button>
             </div>
           </div>
         ))}
       </div>
       <div className="mt-8 flex gap-4">
         <ButtonLink to={back} className="btn btn-alt">Cancel</ButtonLink>
-        <button className="btn" onClick={save}>{editing ? 'Save changes' : 'Save result'}</button>
+        <button className="btn" onClick={save}>{editing ? 'Save changes' : copy.result.save}</button>
       </div>
       {editing && (
         <>
           <Divider />
-          <button className="btn btn-danger-alt" onClick={() => setDeleting(true)}>Delete result</button>
+          <button className="btn btn-danger-alt" onClick={() => setDeleting(true)}>{copy.result.delete}</button>
           <ConfirmDialog
             open={deleting}
-            title="Delete this result?"
-            confirmLabel="Delete result"
+            title={copy.result.deleteTitle}
+            confirmLabel={copy.result.delete}
             onCancel={() => setDeleting(false)}
             onConfirm={async () => {
               // Leave first: without the result this screen would bounce back on its own.
@@ -154,9 +156,7 @@ export default function AddResultPage() {
             }}
           >
             <p>
-              The result of <b>{names[editing.boardGameId] ?? 'this game'}</b> (
-              {players.map((p) => `${p.name} ${editing.scores[p.id] ?? 0}`).join(' · ')}) will be deleted and the
-              standings recalculated. This cannot be undone.
+              {deleteBody?.before}<b>{names[editing.boardGameId] ?? copy.common.unknownGame}</b>{deleteBody?.after}
             </p>
           </ConfirmDialog>
         </>

@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useState } from 'react';
 import { useData } from '@/data/DataProvider';
 import { useButtonNavigate } from '@/lib/press';
@@ -18,15 +19,15 @@ export function DeleteNightButton({ nightId, className = 'btn btn-danger-alt', r
   const night = snapshot.nights.find((n) => n.id === nightId);
   if (!night) return null;
   const games = snapshot.games.filter((g) => g.nightId === nightId).length;
-  const name = night.name || 'Game night';
+  const name = night.name || copy.common.unnamedNight;
 
   return (
     <>
-      <button className={className} onClick={() => setOpen(true)} aria-label={`Delete night ${name}`}>Delete night</button>
+      <button className={className} onClick={() => setOpen(true)} aria-label={copy.deleteNight.label(name)}>{copy.deleteNight.button}</button>
       <ConfirmDialog
         open={open}
-        title="Delete this night?"
-        confirmLabel="Delete night"
+        title={copy.deleteNight.title}
+        confirmLabel={copy.deleteNight.button}
         onCancel={() => setOpen(false)}
         onConfirm={async () => {
           // Leave first (after the button sprang back), then delete.
@@ -36,10 +37,8 @@ export function DeleteNightButton({ nightId, className = 'btn btn-danger-alt', r
         }}
       >
         <p>
-          <b>{name}</b> will be deleted together with{' '}
-          <b>{games === 1 ? '1 game' : `${games} games`}</b>. This cannot be undone.
+          <b>{name}</b>{copy.deleteNight.body.middle}<b>{copy.deleteNight.body.games(games)}</b>{copy.deleteNight.body.after}
         </p>
-        <p className="mt-2 text-lg">Players and board games stay, they are used by other nights.</p>
       </ConfirmDialog>
     </>
   );

@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import type { KeyValueStore } from './syncingRepository';
 
 export const IMPORTED_MARK_SUFFIX = ':imported';
@@ -18,7 +19,7 @@ export async function importLegacyData(
   try {
     data = JSON.parse(raw);
   } catch {
-    throw Object.assign(new Error('Old browser data is unreadable and was not imported'), { retryable: false });
+    throw Object.assign(new Error(copy.errors.legacyImport), { retryable: false });
   }
   await upload(data);
   store.setItem(key + IMPORTED_MARK_SUFFIX, new Date().toISOString());

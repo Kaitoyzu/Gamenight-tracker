@@ -1,6 +1,6 @@
 import { SleepingDachshund } from './art/Dachshund';
 
-export function EmptyState({ text = 'No games yet. Time to play.' }: { text?: string }) {
+export function EmptyState({ text }: { text: string }) {
   return (
     <div className="py-6 text-center">
       <SleepingDachshund className="mx-auto w-[420px] max-w-full" />

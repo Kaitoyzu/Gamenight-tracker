@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useState } from 'react';
 import { MAX_TEXT_LENGTH } from '@/domain/limits';
 
@@ -18,9 +19,9 @@ export function GamePoolEditor({ entries, suggestions, onAdd, onRemove, readOnly
     <>
       {!readOnly && (
         <>
-          <label className="label" htmlFor="pool">Add game (press Enter)</label>
+          <label className="label" htmlFor="pool">{copy.pool.add}</label>
           <input
-            id="pool" className="field max-w-[600px]" maxLength={MAX_TEXT_LENGTH} autoComplete="off" placeholder="Type a game"
+            id="pool" className="field max-w-[600px]" maxLength={MAX_TEXT_LENGTH} autoComplete="off" placeholder={copy.pool.addExample}
             value={draft} onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && draft.trim()) { onAdd(draft); setDraft(''); } }}
           />
@@ -35,9 +36,9 @@ export function GamePoolEditor({ entries, suggestions, onAdd, onRemove, readOnly
               className={`inline-flex items-center gap-2.5 rounded-box border-[3px] py-2 pl-[18px] text-xl font-bold ${removable ? 'pr-2' : 'pr-[18px]'} ${e.played ? 'border-brown bg-tint' : 'border-ink bg-white'}`}
             >
               {e.name}
-              {e.played && <span className="text-base text-brown">✓ played</span>}
+              {e.played && <span className="text-base text-brown">{copy.common.played}</span>}
               {removable && (
-                <button aria-label={`Remove ${e.name}`} className="btn-remove" onClick={() => onRemove(e.key)}>×</button>
+                <button aria-label={copy.common.remove(e.name)} className="btn-remove" onClick={() => onRemove(e.key)}>×</button>
               )}
             </li>
           );
@@ -45,7 +46,7 @@ export function GamePoolEditor({ entries, suggestions, onAdd, onRemove, readOnly
       </ul>
       {!readOnly && suggestions.length > 0 && (
         <>
-          <span className="label">Known games</span>
+          <span className="label">{copy.pool.knownGames}</span>
           <div className="flex flex-wrap gap-2.5">
             {suggestions.map((s) => (
               <button key={s} className="cursor-pointer rounded-box border-[3px] border-dashed border-ink px-[18px] py-2 text-xl font-bold hover:bg-tint" onClick={() => onAdd(s)}>+ {s}</button>

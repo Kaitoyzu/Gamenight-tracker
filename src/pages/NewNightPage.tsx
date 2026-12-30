@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useState } from 'react';
 import { useData } from '@/data/DataProvider';
 import { useButtonNavigate } from '@/lib/press';
@@ -23,13 +24,13 @@ export default function NewNightPage() {
 
   return (
     <>
-      <h1 className="mb-3 text-6xl">New night</h1>
-      <p className="text-xl">Who’s at the table? Guests can be added by just typing a name.</p>
+      <h1 className="mb-3 text-6xl">{copy.newNight.title}</h1>
+      <p className="text-xl">{copy.newNight.intro}</p>
       <Divider />
       <NightForm value={form} onChange={setForm} />
       <div className="mt-8">
-        <h2 className="mb-1 text-3xl font-bold">Game pool (optional)</h2>
-        <p className="mb-4 text-xl">Which games could hit the table tonight? You can change this later.</p>
+        <h2 className="mb-1 text-3xl font-bold">{copy.newNight.poolTitle}</h2>
+        <p className="mb-4 text-xl">{copy.newNight.poolIntro}</p>
         <GamePoolEditor
           entries={pool.map((name) => ({ key: name, name }))}
           suggestions={knownGames.filter((k) => !pool.some((x) => sameName(x, k)))}
@@ -43,11 +44,11 @@ export default function NewNightPage() {
           className="btn btn-lg" disabled={players.length < 2 || !!running}
           onClick={async () => navigate(`/night/${await startNight({ name, location, playerNames: players, poolNames: pool })}`)}
         >
-          Start night
+          {copy.newNight.start}
         </button>
         {running ? (
-          <span className="font-bold">There is still a night in progress, finish it to start a new one.</span>
-        ) : players.length < 2 && <span className="opacity-75">Add at least two players.</span>}
+          <span className="font-bold">{copy.newNight.blocked}</span>
+        ) : players.length < 2 && <span className="opacity-75">{copy.newNight.tooFewPlayers}</span>}
       </div>
     </>
   );

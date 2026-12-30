@@ -124,7 +124,7 @@
   .history :is(thead, tbody) { @apply block; }
   .history tr {
     @apply relative grid items-center gap-x-5 border-b-2 border-tint px-3.5 py-[5.5px];
-    grid-template-columns: 108px minmax(0, 1.5fr) minmax(0, 0.8fr) 66px 62px minmax(0, 1fr) 34px;
+    grid-template-columns: 108px minmax(0, 1.5fr) minmax(0, 0.8fr) 90px 62px minmax(0, 1fr) 34px;
   }
   .history :is(th, td) { @apply min-w-0 p-0; }
   .history th:not(.text-right) { @apply text-left; }

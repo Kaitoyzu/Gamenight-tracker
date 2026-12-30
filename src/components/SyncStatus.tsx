@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { DachshundHead } from './art/Dachshund';
 import type { Snapshot } from '@/domain/types';
 import type { RejectedChange, SyncState } from '@/storage';
@@ -7,8 +8,8 @@ export function LoadErrorState({ message, onRetry }: { message: string; onRetry:
   return (
     <div className="grid place-items-center gap-4 py-32 text-center">
       <DachshundHead />
-      <p className="text-2xl font-bold">Can't reach the kennel.</p>
-      <p className="text-lg">{message}. Check that the server is running and the network is up.</p>
+      <p className="text-2xl font-bold">{copy.errors.loadTitle}</p>
+      <p className="text-lg">{copy.errors.loadBody(message)}</p>
       <button className="btn mt-2" onClick={onRetry}>Try again</button>
     </div>
   );
@@ -17,15 +18,15 @@ export function LoadErrorState({ message, onRetry }: { message: string; onRetry:
 /** What a rejected change was, in words. Long names are cut by the layout. */
 function describe(change: RejectedChange['change'], snapshot: Snapshot): string {
   switch (change.kind) {
-    case 'players': return `Player “${change.item.name}”`;
-    case 'boardGames': return `Game “${change.item.name}”`;
-    case 'nights': return `Night “${change.item.name || 'Game night'}”`;
+    case 'players': return copy.sync.change.player(change.item.name);
+    case 'boardGames': return copy.sync.change.boardGame(change.item.name);
+    case 'nights': return copy.sync.change.night(change.item.name || copy.common.unnamedNight);
     case 'games': {
       const game = snapshot.boardGames.find((b) => b.id === change.item.boardGameId)?.name;
-      return game ? `Result for “${game}”` : 'Game result';
+      return game ? copy.sync.change.result(game) : copy.sync.change.resultUnknownGame;
     }
-    case 'deleteNight': return 'Deleting a night';
-    case 'deleteGame': return 'Deleting a game result';
+    case 'deleteNight': return copy.sync.change.deleteNight;
+    case 'deleteGame': return copy.sync.change.deleteResult;
   }
 }
 
@@ -38,12 +39,8 @@ export function SyncBanner({ state, snapshot, onRetry, onDiscard }: {
 }) {
   const { pending: n, rejected } = state;
   if (!state.error && !rejected.length) return null;
-  const waiting = n > 0 && state.error
-    ? `${n} change${n === 1 ? '' : 's'} not saved yet${state.retrying ? ', retrying automatically' : ''}. Your scores are kept on this screen.`
-    : '';
-  const refused = rejected.length
-    ? `The server refused ${rejected.length} change${rejected.length === 1 ? '' : 's'}. Discard ${rejected.length === 1 ? 'it' : 'them'}, or retry once the problem is fixed.`
-    : '';
+  const waiting = n > 0 && state.error ? copy.sync.waiting(n, state.retrying) : '';
+  const refused = rejected.length ? copy.sync.refused(rejected.length) : '';
   const text = refused ? `${refused} ${waiting}` : waiting ? `${waiting} (${state.error})` : state.error;
   return (
     <div role="status" className="fixed bottom-5 left-1/2 z-10 max-h-[60vh] w-[min(1000px,94vw)] -translate-x-1/2 overflow-y-auto rounded-box border-[3px] border-ink bg-tint px-6 py-3 text-lg">

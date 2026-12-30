@@ -1,7 +1,8 @@
 PROJECT CONCEPT: DACHSHUND GAME NIGHT TRACKER
 =============================================
 
-Working title ideas: Dackel Den, Long Boi Lounge, The Wiener Circle
+Name: Board & Burrow (was Long Boi Lounge until December 2026, the repository keeps that name)
+In the texts of the app a night is a "chase"; this document and the code say "night". All texts: src/copy.ts
 
 
 1. OVERVIEW
@@ -30,8 +31,8 @@ The design targets wide landscape screens only.
 3. SCREENS
 ----------
 First sketch (v1):
-1. Home: a calm landing page in one centered column: dachshund, tracker name, "Start a new
-   night". "Past nights" stands at the lower edge of the window, the list starts right below it.
+1. Home: a calm landing page in one centered column: dachshund, tracker name, "Enter the
+   burrow". "Past chases" stands at the lower edge of the window, the list starts right below it.
    Sizes scale with the window width. No header line here,
    since the name is already on the page (issue #46).
    The history is a table with one line per night: a running night first and highlighted, then the
@@ -58,7 +59,7 @@ Layout notes for a laptop / designated screen:
 
 Behaviour rules (decided in the review of PRs #18-#26, December 2026):
 - One night in progress at a time. Starting a new night or reopening a finished
-  one is blocked while another runs: "There is still a night in progress, finish
+  one is blocked while another runs: "There is still a chase in progress, finish
   it to start a new one."
 - Editing: a faded pencil opens the edit screen of a night or a result. Deleting
   (night or result) and reopening a night happen only on those edit screens.
@@ -67,14 +68,14 @@ Behaviour rules (decided in the review of PRs #18-#26, December 2026):
 - Results of a finished night are not edited from the summary; reopen the night
   first (issue #30).
 - Game pool: the wheel needs at least 2 unplayed games. With 1 left the button
-  becomes "Play last game" (straight to the result screen, no wheel); with none
+  becomes "Start final game" (straight to the result screen, no wheel); with none
   left it reads "No games left :(". Pool entries whose game is missing show as
   "Unknown game" and are never spun or picked. Played games stay in the pool
   (issue #27).
-- Teams: "Make teams" lives on the add-result screen. At least 3 players and at
+- Teams: "Form packs" lives on the add-result screen. At least 3 players and at
   most players - 1 teams (no all-singles split). Names sit on the wheel in a
   shuffled order, so the next stop cannot be predicted. Teams are shown as a
-  "Team N" tag behind each name and never stored.
+  "Pack N" tag behind each name and never stored.
 - Input limits: names, locations and game names up to 500 characters, scores
   between 0 and 1,000,000,000: no negative points (src/domain/limits.ts, shared
   with the server; issue #35).
@@ -104,7 +105,7 @@ Design ideas within those rules (the theme leans on "the long body"):
   proportion to their points. The longest dog is winning. All dogs look the same;
   only the length differs, for now also for the leader (issue #1).
 - Winner of the night: a dachshund with a trophy, drawn like a child's crayon picture.
-- Empty states: a sleeping dachshund ("No games yet. Time to play.").
+- Empty states: a sleeping dachshund ("No games yet. Time to play!").
 - Loading states: a sniffing dachshund.
 - Dividers: a thin line with a tail and a nose at the ends.
 - Avatars (later, with profiles): default dachshund silhouette; uploaded profile pics get a brown ring.

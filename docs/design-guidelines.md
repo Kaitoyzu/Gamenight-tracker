@@ -6,4 +6,5 @@ Illustrations (the dachshunds and the trophy) may have their own colors; buttons
 All dachshunds are the same illustrated dog: chocolate and tan coat with a black outline. The trophy looks like a child's crayon drawing on purpose.
 "Enter the burrow" is the main button of the app: big and plain, and on hover night falls (stars and a small moon with a paw print).
 Buttons get no dachshund pictures, only subtle hints like that.
+Pop-ups are calm white cards with a hairline border, a soft shadow and centered content; the screen behind is blurred and fades to white.
 To stick with the dachshund theme while keeping it minimal some dachshund icons/images will be placed strategically

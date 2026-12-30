@@ -74,7 +74,8 @@ export function Wheel({ segments, onResult, onSpinStart, pick, spinLabel = copy.
 
   return (
     <div className="flex flex-col items-center gap-5">
-      <div className="relative w-[min(560px,55vh)] min-w-[360px] pt-[52px]">
+      {/* The height left over by the rest of the pop-up, so that it does not scroll. */}
+      <div className="relative w-[min(560px,100vh-340px)] min-w-[240px] pt-[52px]">
         <DachshundPointer className="absolute left-1/2 top-0 z-10 h-[84px] max-w-none -translate-x-1/2" />
         <svg
           className="block w-full cursor-pointer" viewBox="-206 -206 412 412" onClick={spin}

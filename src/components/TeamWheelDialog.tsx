@@ -69,7 +69,7 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
       style={{ gridTemplateColumns: `repeat(${done ? Math.min(draw.teams.length, 4) : draw.teams.length > 3 ? 2 : 1}, minmax(0, 1fr))` }}
     >
       {draw.teams.map((team, i) => (
-        <li key={i} className={`rounded-box border-[3px] border-brown bg-tint ${done ? 'p-6 text-center' : 'px-5 py-3'}`}>
+        <li key={i} className={`rounded-box border border-tint-strong bg-tint ${done ? 'p-6' : 'px-5 py-3'}`}>
           <h3 className="font-bold uppercase tracking-widest text-brown">
             <span className={done ? 'text-2xl' : 'text-lg'}>{copy.teams.team(i + 1)}</span>
           </h3>
@@ -86,9 +86,9 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
   return (
     <dialog
       ref={dialog} onClose={onClose} aria-labelledby="teams-title"
-      className="m-auto w-[min(1100px,94vw)] rounded-box border-[3px] border-ink bg-white p-6 text-ink backdrop:bg-ink/60"
+      className="popup w-[1100px]"
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="popup-head">
         <h2 id="teams-title" data-focus={done || undefined} tabIndex={-1} className="text-4xl font-extrabold outline-none">
           {done ? copy.teams.resultTitle : copy.teams.title}
         </h2>
@@ -102,14 +102,14 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
       {!draw && (
         <div className="mt-4 space-y-6">
           <fieldset>
-            <legend className="label">{copy.teams.who}</legend>
-            <div className="flex flex-wrap gap-2.5">
+            <legend className="label mx-auto">{copy.teams.who}</legend>
+            <div className="flex flex-wrap justify-center gap-2.5">
               {players.map((p) => {
                 const on = !out.includes(p.id);
                 return (
                   <label
                     key={p.id}
-                    className={`inline-flex cursor-pointer items-center gap-2.5 rounded-box border-[3px] border-ink px-[18px] py-2 text-xl font-bold ${on ? 'bg-tint' : 'border-dashed bg-white'}`}
+                    className={`inline-flex cursor-pointer items-center gap-2.5 rounded-box border border-tint-strong px-[18px] py-2 text-xl font-bold ${on ? 'bg-tint' : 'border-dashed bg-white'}`}
                   >
                     <input
                       type="checkbox" className="size-5 accent-brown" checked={on}
@@ -123,11 +123,11 @@ export function TeamWheelDialog({ players, onTeams, onClose }: Props) {
           </fieldset>
           <div>
             <span className="label" id="team-count">{copy.teams.count}</span>
-            <div className="flex items-center gap-4" role="group" aria-labelledby="team-count">
+            <div className="flex flex-wrap items-center justify-center gap-4" role="group" aria-labelledby="team-count">
               <button type="button" className="btn btn-alt btn-step" aria-label={copy.teams.fewer} disabled={teamCount <= 2} onClick={() => setWanted(teamCount - 1)}>−</button>
               <output className="w-12 text-center text-4xl font-extrabold">{teamCount}</output>
               <button type="button" className="btn btn-alt btn-step" aria-label={copy.teams.more} disabled={teamCount >= maxTeams(taking.length)} onClick={() => setWanted(teamCount + 1)}>+</button>
-              <p className="text-xl" aria-live="polite">
+              <p className="basis-full text-xl" aria-live="polite">
                 {enough ? copy.teams.split(taking.length, teamSizes(taking.length, teamCount)) : copy.teams.tooFewPlayers}
               </p>
             </div>

@@ -21,9 +21,9 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
   return (
     <dialog
       ref={dialog} onClose={onClose} aria-labelledby="wheel-title"
-      className="m-auto w-[min(1100px,94vw)] rounded-box border-[3px] border-ink bg-white p-6 text-ink backdrop:bg-ink/60"
+      className="popup w-[1100px]"
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="popup-head">
         <h2 id="wheel-title" className="text-4xl font-extrabold">{copy.gameWheel.title}</h2>
         <button type="button" className="btn btn-alt" onClick={() => void close()}>Close</button>
       </div>
@@ -32,12 +32,18 @@ export function GameWheelDialog({ games, onUse, onClose }: Props) {
           key={games.map((g) => g.key).join()} segments={games} spinLabel={winner ? copy.wheel.again : copy.wheel.spin}
           onSpinStart={() => setWinner(undefined)} onResult={setWinner}
         />
-        <div aria-live="polite" className="text-center">
-          {winner && (
-            <div className="rounded-box border-[3px] border-brown bg-tint p-8">
+        <div aria-live="polite">
+          {winner ? (
+            <div className="rounded-box border border-tint-strong bg-tint p-8">
               <small className="text-lg font-bold uppercase tracking-widest text-brown">{copy.gameWheel.result}</small>
               <p className="mb-6 mt-2 break-words text-6xl font-extrabold">{winner.label}</p>
               <button type="button" className="btn" onClick={() => void leave(() => onUse(winner.key))}>{copy.gameWheel.use}</button>
+            </div>
+          ) : (
+            // Keeps the place of the drawn game, about as high as its box, so nothing jumps.
+            <div aria-hidden="true" className="rounded-box border-2 border-dashed border-tint-strong p-8">
+              <small className="text-lg font-bold uppercase tracking-widest text-brown">{copy.gameWheel.result}</small>
+              <p className="grid h-[150px] place-items-center text-[112px] leading-none font-extrabold text-tint-strong">?</p>
             </div>
           )}
         </div>

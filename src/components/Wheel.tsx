@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useEffect, useRef, useState } from 'react';
 import { landingRotation, pickIndex } from '@/domain/wheel';
 import { cryptoUint32 } from '@/lib/random';
@@ -43,7 +44,7 @@ const point = (deg: number) => {
  * and reported through `onResult` once the wheel has stopped on it. With reduced motion the wheel jumps there directly.
  * Remount (change `key`) if the segments change.
  */
-export function Wheel({ segments, onResult, onSpinStart, pick, spinLabel = 'Spin' }: Props) {
+export function Wheel({ segments, onResult, onSpinStart, pick, spinLabel = copy.wheel.spin }: Props) {
   const [rotation, setRotation] = useState(0);
   const [duration, setDuration] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -77,7 +78,7 @@ export function Wheel({ segments, onResult, onSpinStart, pick, spinLabel = 'Spin
         <DachshundPointer className="absolute left-1/2 top-0 z-10 h-[84px] max-w-none -translate-x-1/2" />
         <svg
           className="block w-full cursor-pointer" viewBox="-206 -206 412 412" onClick={spin}
-          role="img" aria-label={`Wheel with ${segments.map((s) => s.label).join(', ')}`}
+          role="img" aria-label={copy.wheel.label(segments.map((s) => s.label))}
         >
           <g style={{ transform: `rotate(${rotation}deg)`, transition: `transform ${duration}ms cubic-bezier(0.15, 0.6, 0.1, 1)` }}>
             {segments.map((s, i) => {
@@ -107,7 +108,7 @@ export function Wheel({ segments, onResult, onSpinStart, pick, spinLabel = 'Spin
       </div>
       {/* A native button, so Enter and Space spin. aria-disabled keeps the focus during a spin. */}
       <button data-spin type="button" className="btn min-w-[260px] aria-disabled:opacity-40" aria-disabled={spinning || count < 2} onClick={spin}>
-        {spinning ? 'Spinning…' : spinLabel}
+        {spinning ? copy.wheel.spinning : spinLabel}
       </button>
     </div>
   );

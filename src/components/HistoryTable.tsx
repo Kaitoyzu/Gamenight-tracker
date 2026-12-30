@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { compactHistory, type HistoryEntry } from '@/domain/history';
@@ -22,13 +23,13 @@ export function HistoryTable({ entries }: { entries: HistoryEntry[] }) {
       <table role="table" aria-labelledby="past-nights" className="history">
         <thead role="rowgroup">
           <tr role="row">
-            <th role="columnheader">Date</th>
-            <th role="columnheader">Night</th>
-            <th role="columnheader">Place</th>
-            <th role="columnheader" className="text-right">Players</th>
-            <th role="columnheader" className="text-right">Games</th>
-            <th role="columnheader">Winner</th>
-            <th role="columnheader"><span className="sr-only">Edit</span></th>
+            <th role="columnheader">{copy.history.columns.date}</th>
+            <th role="columnheader">{copy.history.columns.night}</th>
+            <th role="columnheader">{copy.history.columns.place}</th>
+            <th role="columnheader" className="text-right">{copy.history.columns.players}</th>
+            <th role="columnheader" className="text-right">{copy.history.columns.games}</th>
+            <th role="columnheader">{copy.history.columns.winner}</th>
+            <th role="columnheader"><span className="sr-only">{copy.history.columns.edit}</span></th>
           </tr>
         </thead>
         <tbody role="rowgroup">
@@ -41,7 +42,7 @@ export function HistoryTable({ entries }: { entries: HistoryEntry[] }) {
                   ref={i === compact.length ? firstNew : undefined}
                   to={n.endedAt ? `/night/${n.id}/summary` : `/night/${n.id}`} className="history-link" title={n.name || undefined}
                 >
-                  {n.name ? <span className="block truncate font-bold">{n.name}</span> : <span className="opacity-65">Game night</span>}
+                  {n.name ? <span className="block truncate font-bold">{n.name}</span> : <span className="opacity-65">{copy.common.unnamedNight}</span>}
                 </Link>
               </td>
               <td role="cell" className="truncate" title={n.location || undefined}>{n.location}</td>
@@ -49,14 +50,14 @@ export function HistoryTable({ entries }: { entries: HistoryEntry[] }) {
               <td role="cell" className="text-right tabular-nums">{games}</td>
               <td role="cell">
                 {!n.endedAt ? (
-                  <span className="font-bold text-brown">In progress</span>
+                  <span className="font-bold text-brown">{copy.history.running}</span>
                 ) : winners.length ? (
                   <span className="flex items-center gap-[9px] font-bold" title={winners.join(', ')}>
                     <Trophy className="h-5 flex-none" />
                     <span className="truncate">{winners.join(', ')}</span>
                   </span>
                 ) : (
-                  <span className="opacity-65">No games</span>
+                  <span className="opacity-65">{copy.history.noGames}</span>
                 )}
               </td>
               <td role="cell" className="relative justify-self-end"><EditNightLink nightId={n.id} nightName={n.name} className="size-[26px]" /></td>
@@ -67,7 +68,7 @@ export function HistoryTable({ entries }: { entries: HistoryEntry[] }) {
       {shown.length < entries.length && (
         <div className="mt-[22px] text-center">
           <button className="btn btn-alt" onClick={async () => { await afterRelease(); setShowAll(true); }}>
-            Show all {entries.length} nights
+            {copy.history.showAll(entries.length)}
           </button>
         </div>
       )}

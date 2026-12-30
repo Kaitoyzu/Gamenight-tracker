@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import type { CSSProperties } from 'react';
 import { ButtonLink } from './ButtonLink';
 
@@ -37,7 +38,7 @@ export function StartNightLink() {
           </g>
         </svg>
       </span>
-      <span className="relative">Start a new night</span>
+      <span className="relative">{copy.home.start}</span>
     </ButtonLink>
   );
 }

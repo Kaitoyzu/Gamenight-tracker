@@ -4,6 +4,8 @@
 - Desktop landscape only. No responsive/mobile breakpoints, no touch-specific work.
 - Colors: only theme tokens (`white`, `ink`, `brown`, `tint`, `tint-strong`, `espresso` for the hover of
   primary buttons, `danger*` for delete buttons only). Never add colors.
+- Custom texts live in `src/copy.ts`, screen-reader labels included; only generic words (Cancel, Close) stay in
+  components. The user decides the wording. In texts a night is a "chase"; code and docs keep saying "night".
 - Keep `src/domain` free of React and browser APIs; add tests for rule changes (`npm test`).
 - All persistence goes through `Repository` (`src/storage`). Components never touch `localStorage`.
 - Storage: Postgres via the API in `server/`, wrapped in an offline outbox (`SyncingRepository`).
@@ -19,6 +21,6 @@
 - Buttons press like keys (`.btn`, `src/lib/press.ts`). Anything a button triggers waits for the spring-back:
   pop-ups use `useModalDialog`, screen changes use `ButtonLink` / `useButtonNavigate` (both in `src/`).
 - `.btn-lg` is only for the main action of a screen. No dachshund pictures on buttons, only small hints like the paw
-  in the moon of "Start a new night" (`StartNightLink.tsx`).
+  in the moon of "Enter the burrow" (`StartNightLink.tsx`).
 - Keyboard focus: one `:focus-visible` rule in `src/index.css` covers everything. No focus styles per component.
 - Before finishing a change: `npm run typecheck && npm test && npm run build`.

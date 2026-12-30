@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import type { BoardGame, GamePlayed, Night, Player, Snapshot } from '@/domain/types';
 import type { Repository } from './repository';
 
@@ -20,13 +21,13 @@ export class ApiRepository implements Repository {
         headers: init?.body ? { 'content-type': 'application/json' } : undefined,
       });
     } catch {
-      throw new ApiError('Server not reachable', true);
+      throw new ApiError(copy.errors.offline, true);
     }
     if (!res.ok) {
       const msg = await res.json().then((b) => b?.error as string, () => undefined);
       // 408/429 and 5xx are temporary; other 4xx mean the data was rejected.
       const retryable = res.status >= 500 || res.status === 408 || res.status === 429;
-      throw new ApiError(msg || `Server error ${res.status}`, retryable);
+      throw new ApiError(msg || copy.errors.server(res.status), retryable);
     }
     return res;
   }

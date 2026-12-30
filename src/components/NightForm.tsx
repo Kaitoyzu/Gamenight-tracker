@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useState } from 'react';
 import { useData } from '@/data/DataProvider';
 import { MAX_TEXT_LENGTH } from '@/domain/limits';
@@ -37,27 +38,27 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
   return (
     <div className="grid grid-cols-[1fr_1.3fr] items-start gap-16">
       <div>
-        <label className="label" htmlFor="nn">Night name (optional)</label>
-        <input id="nn" className="field" maxLength={MAX_TEXT_LENGTH} value={name} onChange={(e) => set({ name: e.target.value })} placeholder="Friday Catan crew" />
-        <label className="label mt-5" htmlFor="nl">Location (optional)</label>
-        <input id="nl" className="field" maxLength={MAX_TEXT_LENGTH} value={location} onChange={(e) => set({ location: e.target.value })} placeholder="Anna’s place" />
+        <label className="label" htmlFor="nn">{copy.nightForm.name}</label>
+        <input id="nn" className="field" maxLength={MAX_TEXT_LENGTH} value={name} onChange={(e) => set({ name: e.target.value })} placeholder={copy.nightForm.nameExample} />
+        <label className="label mt-5" htmlFor="nl">{copy.nightForm.location}</label>
+        <input id="nl" className="field" maxLength={MAX_TEXT_LENGTH} value={location} onChange={(e) => set({ location: e.target.value })} placeholder={copy.nightForm.locationExample} />
         {day !== undefined && (
           <>
             {/* A text field, not <input type="date">: that one shows the browser's own format. */}
-            <label className="label mt-5" htmlFor="nd">Date (DD.MM.YYYY)</label>
+            <label className="label mt-5" htmlFor="nd">{copy.nightForm.date} <span className="font-normal">{copy.nightForm.dateFormat}</span></label>
             <input
-              id="nd" required className="field" maxLength={10} autoComplete="off" placeholder="DD.MM.YYYY"
+              id="nd" required className="field" maxLength={10} autoComplete="off" placeholder={copy.nightForm.dateExample}
               aria-invalid={!dayOk} aria-describedby={showDayHint ? 'nd-hint' : undefined}
               value={day} onChange={(e) => set({ day: e.target.value })} onBlur={() => { set({ day: normalizeDay(day) }); setDayTouched(true); }}
             />
-            {showDayHint && <p id="nd-hint" className="mt-1.5 font-bold">Enter a date like 09.12.2026.</p>}
+            {showDayHint && <p id="nd-hint" className="mt-1.5 font-bold">{copy.nightForm.dateInvalid}</p>}
           </>
         )}
       </div>
       <div>
-        <label className="label" htmlFor="np">Add player (press Enter)</label>
+        <label className="label" htmlFor="np">{copy.nightForm.player}</label>
         <input
-          id="np" className="field" maxLength={MAX_TEXT_LENGTH} autoFocus={autoFocusPlayers} value={draft} placeholder="Type a name"
+          id="np" className="field" maxLength={MAX_TEXT_LENGTH} autoFocus={autoFocusPlayers} value={draft} placeholder={copy.nightForm.playerExample}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { add(draft); setDraft(''); } }}
         />
@@ -65,13 +66,13 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
           {players.map((p, i) => (
             <span key={p} className="inline-flex items-center gap-2.5 rounded-box border-[3px] border-ink bg-tint py-2 pl-[18px] pr-2 text-xl font-bold">
               {p}
-              <button aria-label={`Remove ${p}`} className="btn-remove" onClick={() => set({ players: players.filter((_, j) => j !== i) })}>×</button>
+              <button aria-label={copy.common.remove(p)} className="btn-remove" onClick={() => set({ players: players.filter((_, j) => j !== i) })}>×</button>
             </span>
           ))}
         </div>
         {known.length > 0 && (
           <>
-            <span className="label">Known players</span>
+            <span className="label">{copy.nightForm.knownPlayers}</span>
             <div className="flex flex-wrap gap-2.5">
               {known.map((k) => (
                 <button key={k} className="cursor-pointer rounded-box border-[3px] border-dashed border-ink px-[18px] py-2 text-xl font-bold hover:bg-tint" onClick={() => add(k)}>+ {k}</button>

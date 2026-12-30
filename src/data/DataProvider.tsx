@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { emptySnapshot, type BoardGame, type Night, type Player, type Snapshot } from '@/domain/types';
 import { canRemoveFromPool, resolveBoardGames, sameName } from '@/domain/pool';
@@ -47,7 +48,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setLoadError(null);
     repository.load().then(
       (s) => { commit(s); setReady(true); },
-      (e: unknown) => setLoadError(e instanceof Error ? e.message : 'Loading failed'),
+      (e: unknown) => setLoadError(e instanceof Error ? e.message : copy.errors.loadFailed),
     );
   };
   useEffect(load, []);

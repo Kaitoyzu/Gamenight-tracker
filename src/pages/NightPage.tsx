@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
@@ -39,26 +40,26 @@ export default function NightPage() {
     <>
       <div className="flex items-center gap-4">
         <div className="flex-1">
-          <h1 className="text-6xl">{night.name || 'Game night'}</h1>
+          <h1 className="text-6xl">{night.name || copy.common.unnamedNight}</h1>
           <p className="mt-1.5 text-xl">{formatDate(night.date)}{night.location ? ` · ${night.location}` : ''}</p>
         </div>
         <EditNightLink nightId={night.id} nightName={night.name} className="size-10" />
         <button className="btn btn-alt" disabled={!games.length} onClick={async () => { await finishNight(night.id); navigate(`/night/${night.id}/summary`); }}>
-          Finish night
+          {copy.night.finish}
         </button>
-        <ButtonLink to={`/night/${night.id}/add`} className="btn">+ Add game result</ButtonLink>
+        <ButtonLink to={`/night/${night.id}/add`} className="btn">{copy.night.addResult}</ButtonLink>
       </div>
       <Divider />
-      {games.length ? <Leaderboard ranked={ranked} from={from} onPlayed={played} /> : <EmptyState />}
+      {games.length ? <Leaderboard ranked={ranked} from={from} onPlayed={played} /> : <EmptyState text={copy.night.empty} />}
       <div className="grid grid-cols-[1.4fr_1fr] gap-12">
         <div>
-          <h2 className="mb-4 text-3xl font-bold">Games tonight</h2>
-          <GameList games={games} players={players} names={names} editable={canEditResults(night)} emptyText="Results you add show up here." />
+          <h2 className="mb-4 text-3xl font-bold">{copy.night.gamesTitle}</h2>
+          <GameList games={games} players={players} names={names} editable={canEditResults(night)} emptyText={copy.night.gamesEmpty} />
         </div>
         <div className="space-y-8">
           {last && (
             <div className="rounded-box border-[3px] border-brown bg-tint px-6 py-[18px]">
-              <small className="text-[15px] font-bold uppercase tracking-widest text-brown">Latest game</small>
+              <small className="text-[15px] font-bold uppercase tracking-widest text-brown">{copy.night.latest}</small>
               <h3 className="mb-1 text-3xl font-bold">{names[last.boardGameId]}</h3>
               {rankPlayers(players, [last]).map((r, i) => (
                 <div key={r.player.id}>{i + 1}. {r.player.name} — <b>{r.points}</b></div>
@@ -67,20 +68,20 @@ export default function NightPage() {
           )}
           {(!night.endedAt || pool.length > 0) && (
             <div>
-              <h2 className="mb-1 text-3xl font-bold">Game pool</h2>
+              <h2 className="mb-1 text-3xl font-bold">{copy.night.poolTitle}</h2>
               <p className="mb-4 text-xl">
-                {playable.length ? `${left} of ${playable.length} still to play` : 'No games in the pool yet.'}
+                {playable.length ? copy.night.poolLeft(left, playable.length) : copy.night.poolEmpty}
               </p>
               {!night.endedAt && (
                 <div className="mb-5">
                   {left === 1 ? (
                     // Nothing to pick from: skip the wheel and go straight to the result screen.
                     <button className="btn" onClick={() => navigate(`/night/${night.id}/add`, { state: { boardGameId: open[0] } })}>
-                      Play last game
+                      {copy.night.playLast}
                     </button>
                   ) : (
                     <button className="btn" disabled={!canSpin} onClick={() => setSpinning(true)}>
-                      {canSpin ? 'Spin for next game' : 'No games left :('}
+                      {canSpin ? copy.night.spin : copy.night.poolDone}
                     </button>
                   )}
                 </div>
@@ -88,7 +89,7 @@ export default function NightPage() {
               <GamePoolEditor
                 entries={pool.map((e) => ({
                   key: e.boardGameId,
-                  name: names[e.boardGameId] ?? 'Unknown game',
+                  name: names[e.boardGameId] ?? copy.common.unknownGame,
                   played: e.played,
                   removable: canRemoveFromPool(e.boardGameId, games, snapshot.boardGames),
                 }))}

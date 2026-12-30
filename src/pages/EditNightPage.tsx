@@ -1,3 +1,4 @@
+import { copy } from '@/copy';
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
@@ -45,40 +46,40 @@ function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useN
 
   return (
     <>
-      <h1 className="mb-3 text-6xl">Edit night</h1>
+      <h1 className="mb-3 text-6xl">{copy.editNight.title}</h1>
       <p className="text-xl">
-        Fix the details of <b>{night.name || 'Game night'}</b>. New players start with 0 points in games already played.
+        {copy.editNight.intro.before}<b>{night.name || copy.common.unnamedNight}</b>{copy.editNight.intro.after}
       </p>
       <Divider />
       <NightForm value={form} onChange={setForm} autoFocusPlayers={false} />
       <div className="mt-8 flex items-center gap-4">
         <ButtonLink to="/" className="btn btn-alt">Cancel</ButtonLink>
         <button className="btn" disabled={form.players.length < 2 || !parseDay(form.day ?? '')} onClick={trySave}>Save changes</button>
-        {form.players.length < 2 && <span className="opacity-75">A night needs at least two players.</span>}
+        {form.players.length < 2 && <span className="opacity-75">{copy.editNight.tooFewPlayers}</span>}
         {form.players.length >= 2 && losingScores.length > 0 && (
-          <span className="font-bold">Saving removes the scores of {names(losingScores)}.</span>
+          <span className="font-bold">{copy.editNight.losesScores(names(losingScores))}</span>
         )}
       </div>
       <Divider />
       <div className="flex items-center gap-4">
         {night.endedAt && (
           <button className="btn btn-alt" disabled={blocked} onClick={async () => { await reopenNight(night.id); navigate(`/night/${night.id}`); }}>
-            Reopen night
+            {copy.editNight.reopen}
           </button>
         )}
         <DeleteNightButton nightId={night.id} redirectTo="/" />
         <span className="opacity-75">
           {!night.endedAt
-            ? 'This night is still running.'
+            ? copy.editNight.running
             : blocked
-              ? <b>There is still a night in progress, finish it to reopen this one.</b>
-              : 'Reopening lets you add games again.'}
+              ? <b>{copy.editNight.reopenBlocked}</b>
+              : copy.editNight.reopenHint}
         </span>
       </div>
       <ConfirmDialog
         open={!!confirming}
-        title={`Remove ${confirming?.length === 1 ? 'player' : 'players'}?`}
-        confirmLabel="Remove and save"
+        title={copy.editNight.removeTitle(confirming?.length ?? 0)}
+        confirmLabel={copy.editNight.removeConfirm}
         onCancel={() => setConfirming(null)}
         onConfirm={async () => {
           // Saving goes to another screen, which removes the pop-up. Close it only if saving fails.
@@ -86,8 +87,7 @@ function EditNight({ night, players, games }: NonNullable<ReturnType<typeof useN
         }}
       >
         <p>
-          <b>{names(confirming ?? [])}</b> already {confirming?.length === 1 ? 'has' : 'have'} points tonight.
-          Their scores for this night will be removed and the standings and winner recalculated.
+          <b>{names(confirming ?? [])}</b>{copy.editNight.removeBody(confirming?.length ?? 0)}
         </p>
       </ConfirmDialog>
     </>

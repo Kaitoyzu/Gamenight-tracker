@@ -8,12 +8,16 @@ import { NightForm, type NightFormValue } from '@/components/NightForm';
 import { GamePoolEditor } from '@/components/GamePoolEditor';
 import { sameName, suggestedNames } from '@/domain/pool';
 import { runningNight } from '@/domain/nightEdit';
+import { nightMoment } from '@/domain/nightMoment';
 
 export default function NewNightPage() {
   const { snapshot, startNight } = useData();
   const running = runningNight(snapshot.nights);
   const navigate = useButtonNavigate();
-  const [form, setForm] = useState<NightFormValue>({ name: '', location: '', players: [] });
+  const [form, setForm] = useState<NightFormValue>(() => {
+    const { weekday, timeOfDay } = nightMoment(Date.now());
+    return { name: copy.newNight.suggestedName(weekday, timeOfDay), location: copy.nightForm.locationExample, players: [] };
+  });
   const { name, location, players } = form;
   const [pool, setPool] = useState<string[]>([]);
   const knownGames = suggestedNames([], snapshot.boardGames, []);

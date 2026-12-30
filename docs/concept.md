@@ -61,6 +61,9 @@ Behaviour rules (decided in the review of PRs #18-#26, December 2026):
 - One night in progress at a time. Starting a new night or reopening a finished
   one is blocked while another runs: "There is still a chase in progress, finish
   it to start a new one."
+- A new night starts with a name and a place filled in, both editable: weekday and time of day
+  ("Friday evening chase") and "Dackel WG". Morning starts at 6:00, noon at 11:00, afternoon at 14:00,
+  evening at 18:00; until 6:00 it counts as the evening before (issue #7).
 - Editing: a faded pencil opens the edit screen of a night or a result. Deleting
   (night or result) and reopening a night happen only on those edit screens.
   Cancel on the edit-night screen goes home; saving goes back to a running night,

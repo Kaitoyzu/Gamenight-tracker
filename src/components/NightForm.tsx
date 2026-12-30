@@ -39,7 +39,7 @@ export function NightForm({ value, onChange, autoFocusPlayers = true }: Props) {
     <div className="grid grid-cols-[1fr_1.3fr] items-start gap-16">
       <div>
         <label className="label" htmlFor="nn">{copy.nightForm.name}</label>
-        <input id="nn" className="field" maxLength={MAX_TEXT_LENGTH} value={name} onChange={(e) => set({ name: e.target.value })} placeholder={copy.nightForm.nameExample} />
+        <input id="nn" className="field" maxLength={MAX_TEXT_LENGTH} value={name} onChange={(e) => set({ name: e.target.value })} placeholder={copy.common.unnamedNight} />
         <label className="label mt-5" htmlFor="nl">{copy.nightForm.location}</label>
         <input id="nl" className="field" maxLength={MAX_TEXT_LENGTH} value={location} onChange={(e) => set({ location: e.target.value })} placeholder={copy.nightForm.locationExample} />
         {day !== undefined && (

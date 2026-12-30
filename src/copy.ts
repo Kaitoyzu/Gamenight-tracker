@@ -1,3 +1,8 @@
+import type { TimeOfDay } from './domain/nightMoment';
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const TIMES_OF_DAY: Record<TimeOfDay, string> = { morning: 'morning', noon: 'noon', afternoon: 'afternoon', evening: 'evening' };
+
 /**
  * All custom texts of the app, grouped as `area.element` (issue #6). Labels are named after the job of
  * a text, not its wording, so they survive a rewrite. A text used on several screens exists only once,
@@ -10,7 +15,7 @@ export const copy = {
   },
 
   common: {
-    unnamedNight: 'Another long chase', // stands in for the name of a night without one
+    unnamedNight: 'Another long chase', // stands in for the name of a night without one, also the example in the empty name field
     played: '✓ played',
     unknownGame: 'Unknown game',
     loading: 'Burrowing…',
@@ -65,6 +70,8 @@ export const copy = {
   newNight: {
     title: 'New Chase',
     intro: 'Set up the chase and get ready for a fun time!',
+    /** Filled in as the name of a new night. `weekday` as in Date.getDay(): 0 is Sunday. */
+    suggestedName: (weekday: number, timeOfDay: TimeOfDay) => `${WEEKDAYS[weekday]} ${TIMES_OF_DAY[timeOfDay]} chase`,
     poolTitle: 'Game stash',
     poolIntro: 'Which games will you challenge? You can change this later.',
     start: 'Start chasing',
@@ -75,9 +82,8 @@ export const copy = {
   /** Fields of a night, shared by the new-night and edit-night screens */
   nightForm: {
     name: 'Name',
-    nameExample: 'Dackel WG Classic',
     location: 'Place',
-    locationExample: 'Dackel WG',
+    locationExample: 'Dackel WG', // also filled in as the place of a new night
     player: 'Add contenders',
     playerExample: 'Type a name, press enter',
     knownPlayers: 'Past contenders',

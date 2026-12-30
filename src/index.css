@@ -91,7 +91,7 @@
 
   /* "Start a new night" (issue #2): plain at rest, night falls on hover and keyboard focus. */
   .btn-night { min-width: calc(440 * var(--u)); }
-  .btn-night:is(:hover, :focus-visible, .is-pressed) { --btn-face: var(--btn-hover-face); }
+  .btn-night:not(:disabled):is(:hover, :focus-visible, .is-pressed) { --btn-face: var(--btn-hover-face); }
   .night-sky { @apply pointer-events-none absolute inset-0 overflow-hidden; border-radius: calc(var(--radius-box) - 2px); }
   .night-moon {
     --size: calc(38 * var(--u));

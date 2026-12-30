@@ -1,5 +1,6 @@
 import { copy } from '@/copy';
 import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useData } from '@/data/DataProvider';
 import { useButtonNavigate } from '@/lib/press';
 import { ButtonLink } from '@/components/ButtonLink';
@@ -13,6 +14,8 @@ import { nightMoment } from '@/domain/nightMoment';
 export default function NewNightPage() {
   const { snapshot, startNight } = useData();
   const running = runningNight(snapshot.nights);
+  // Checked only when the screen opens: starting a night makes it the running one before the screen changes.
+  const [blocked] = useState(!!running);
   const navigate = useButtonNavigate();
   const [form, setForm] = useState<NightFormValue>(() => {
     const { weekday, timeOfDay } = nightMoment(Date.now());
@@ -25,6 +28,8 @@ export default function NewNightPage() {
     const v = knownGames.find((k) => sameName(k, n)) ?? n.trim(); // keep the known spelling
     setPool((p) => (p.some((x) => sameName(x, v)) ? p : [...p, v]));
   };
+
+  if (blocked) return <Navigate to="/" replace />; // the start page says why
 
   return (
     <>
@@ -50,9 +55,7 @@ export default function NewNightPage() {
         >
           {copy.newNight.start}
         </button>
-        {running ? (
-          <span className="font-bold">{copy.newNight.blocked}</span>
-        ) : players.length < 2 && <span className="opacity-75">{copy.newNight.tooFewPlayers}</span>}
+        {players.length < 2 && <span className="opacity-75">{copy.newNight.tooFewPlayers}</span>}
       </div>
     </>
   );

@@ -27,6 +27,7 @@ export const copy = {
   home: {
     subtitle: 'Only one can be the longest. Will it be you?', // has to fit on one line at 1280 px
     start: 'Enter the burrow', // keep it short: the moon sits at the right of the button
+    startBlocked: 'There is still a chase in progress, finish it to start a new one.', // why the button is disabled
     resume: 'Resume chase',
     historyTitle: 'Past chases',
     historyEmpty: 'No chases yet. Time to hunt!',
@@ -75,7 +76,6 @@ export const copy = {
     poolTitle: 'Game stash',
     poolIntro: 'Which games will you challenge? You can change this later.',
     start: 'Start chasing',
-    blocked: 'There is still a chase in progress, finish it to start a new one.', // why the button is disabled
     tooFewPlayers: 'Add at least two players.', // why the button is disabled
   },
 

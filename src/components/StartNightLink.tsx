@@ -9,8 +9,17 @@ const STARS = [[6, 26, 16], [12, 66, 11], [3, 74, 9], [27, 13, 9], [60, 13, 10],
  * The main button of the home screen (issue #2). Plain at rest; on hover and keyboard focus night
  * falls: the face turns dark, stars come out and a crescent moon with a paw print rises.
  * Styles: `.btn-night` in index.css.
+ * `blocked`: a night is in progress. The button is disabled and says why (issue #53).
  */
-export function StartNightLink() {
+export function StartNightLink({ blocked }: { blocked: boolean }) {
+  if (blocked) {
+    return (
+      <>
+        <button type="button" disabled aria-describedby="start-blocked" className="btn btn-lg btn-night">{copy.home.start}</button>
+        <p id="start-blocked" className="text-[length:calc(24*var(--u))]">{copy.home.startBlocked}</p>
+      </>
+    );
+  }
   return (
     <ButtonLink to="/new" className="btn btn-lg btn-night">
       <span className="night-sky" aria-hidden="true">

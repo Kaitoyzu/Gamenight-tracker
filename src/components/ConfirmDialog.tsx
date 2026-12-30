@@ -27,7 +27,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
     <dialog
       ref={ref}
       aria-labelledby="confirm-title"
-      className="m-auto w-[640px] max-w-[90vw] rounded-box border-4 border-ink bg-white p-10 text-ink backdrop:bg-ink/50"
+      className="popup w-[640px]"
       onClose={onCancel}
       onClick={(e) => { if (e.target === ref.current) void close(); }}
     >
@@ -35,7 +35,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
         <>
           <h2 id="confirm-title" className="mb-3 text-4xl font-extrabold tracking-tight">{title}</h2>
           <div className="text-xl">{children}</div>
-          <div className="mt-8 flex justify-end gap-4">
+          <div className="mt-8 flex justify-center gap-4">
             <button ref={cancelRef} className="btn btn-alt" onClick={() => void close()}>Cancel</button>
             <button className={destructive ? 'btn btn-danger' : 'btn'} onClick={() => void leave(onConfirm)}>{confirmLabel}</button>
           </div>

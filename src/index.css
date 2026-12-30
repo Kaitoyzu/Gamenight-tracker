@@ -135,6 +135,17 @@
   .history-link { @apply block; }
   .history-link::after { content: ''; @apply absolute inset-0; }
 
+  /* Pop-ups, one look for every <dialog> (issue #58): a white card with a hairline border and a soft
+     shadow, centered content, the screen behind blurred and faded to white. Only the width is set per
+     pop-up. .popup-head: heading in the middle, a button in it (Close) goes to the right corner. */
+  .popup {
+    @apply m-auto max-w-[94vw] rounded-box border border-tint-strong bg-white px-10 py-9 text-center text-ink;
+    box-shadow: 0 24px 60px -12px rgb(from var(--color-ink) r g b / 0.35);
+  }
+  .popup::backdrop { background: rgb(from var(--color-white) r g b / 0.62); backdrop-filter: blur(10px); }
+  .popup-head { @apply relative flex min-h-15 items-center justify-center; }
+  .popup-head > .btn { @apply absolute top-0 right-0; }
+
   .label { @apply mb-1.5 block text-lg font-bold; }
 }
 

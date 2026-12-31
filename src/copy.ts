@@ -11,7 +11,7 @@ const TIMES_OF_DAY: Record<TimeOfDay, string> = { morning: 'morning', noon: 'noo
  */
 export const copy = {
   app: {
-    name: 'Board & Burrow', // the browser tab title in index.html is a second copy
+    name: 'Boards & Burrows', // the browser tab title in index.html is a second copy
   },
 
   common: {

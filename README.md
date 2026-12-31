@@ -1,4 +1,4 @@
-# Board & Burrow
+# Boards & Burrows
 
 Board-game night tracker with a dachshund theme. Players, games and points go in; a leaderboard of
 stretching dachshunds, a winner of the night and a history come out. Tracker only: no game logic,

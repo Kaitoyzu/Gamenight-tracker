@@ -1,19 +1,16 @@
 import { copy } from '@/copy';
 import type { GamePlayed, Player } from '@/domain/types';
-import { PencilLink } from './PencilLink';
 
 interface Props {
   games: GamePlayed[];
   players: Player[];
   names: Record<string, string>; // boardGameId -> name
-  /** Shows the pencil per result. Only while the night is in progress (see canEditResults). */
-  editable?: boolean;
   /** Shown when there are no games. */
   emptyText: string;
 }
 
-/** Results of a night, newest first. The pencil opens the edit screen, where a result can also be deleted. */
-export function GameList({ games, players, names, editable, emptyText }: Props) {
+/** Results of a finished night, newest first. The night in progress has its own list (NightResults.tsx). */
+export function GameList({ games, players, names, emptyText }: Props) {
   if (!games.length) return <p className="text-xl">{emptyText}</p>;
   const name = (g: GamePlayed) => names[g.boardGameId] ?? copy.common.unknownGame;
   return (
@@ -24,9 +21,6 @@ export function GameList({ games, players, names, editable, emptyText }: Props) 
           <span className="flex-1 text-right text-[17px]">
             {players.map((p) => `${p.name} ${g.scores[p.id] ?? 0}`).join(' · ')}
           </span>
-          {editable && (
-            <PencilLink to={`/night/${g.nightId}/game/${g.id}/edit`} label={copy.night.editResult(name(g))} className="size-6" />
-          )}
         </div>
       ))}
     </div>

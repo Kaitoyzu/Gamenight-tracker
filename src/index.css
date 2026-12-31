@@ -135,6 +135,37 @@
   .history-link { @apply block; }
   .history-link::after { content: ''; @apply absolute inset-0; }
 
+  /* Leaderboard (Leaderboard.tsx). .standings has fixed sizes. .standings-fit is the one of the night
+     screen: five rows fill the window next to the title and the buttons (--rest, their height). Fewer
+     players get slightly taller rows, more players the same rows as five: the board gets longer. */
+  .standings { --rank: 40px; --name: 34px; --points: 56px; --cols: 70px 260px 1fr 150px; @apply mt-2 mb-6; }
+  .standings-fit {
+    --rest: calc(366 * var(--u));
+    --space: calc(100svh - var(--rest));
+    --row-five: clamp(92px, var(--space) / 5, 150px);
+    --row: clamp(var(--row-five), var(--space) / var(--players), max(124px, var(--row-five)));
+    --rank: calc(var(--row) * 0.34);
+    --name: calc(var(--row) * 0.36);
+    --points: calc(var(--row) * 0.57);
+    --cols: 48px calc(var(--row) * 2.1) 1fr calc(var(--row) * 1.45);
+    @apply shrink-0;
+  }
+  .standings-row {
+    --dog-h: calc(var(--row) - 10px);
+    @apply grid items-center gap-4 border-b-2 border-tint font-extrabold;
+    grid-template-columns: var(--cols);
+    height: var(--row);
+  }
+  .standings .standings-row { --dog-h: 100px; height: 122px; }
+  .standings-fit .standings-row { @apply border-b; }
+  .standings-fit .standings-row:last-child { @apply border-b-0; }
+  .standings-rank { @apply text-center; font-size: var(--rank); }
+  .standings-name { @apply truncate; font-size: var(--name); }
+  .standings-points { @apply text-right leading-none tracking-tight; font-size: var(--points); }
+
+  /* Secondary action as text, next to a main button that should stand alone. */
+  .link-quiet { @apply cursor-pointer font-semibold underline decoration-tint-strong underline-offset-4 hover:decoration-ink; }
+
   /* Pop-ups, one look for every <dialog> (issue #58): a white card with a hairline border and a soft
      shadow, centered content, the screen behind blurred and faded to white. Only the width is set per
      pop-up. .popup-head: heading in the middle, a button in it (Close) goes to the right corner. */

@@ -52,18 +52,17 @@ export const copy = {
 
   /** Night in progress */
   night: {
-    addResult: '+ Add game result',
+    addResult: 'Manually add game result',
     finish: 'Leave burrow',
     empty: 'No games yet. Time to play!', // in place of the leaderboard
     gamesTitle: 'Game history',
     gamesEmpty: 'No games yet', // in place of the list of results
-    latest: 'Latest game',
     poolTitle: 'Game stash',
     poolLeft: (left: number, total: number) => `${left} of ${total} left to dig up`,
     poolEmpty: 'The stash is empty.',
     spin: 'Sniff out next game',
     playLast: 'Start final game',
-    poolDone: 'No games left :(',
+    poolDone: 'No games left :(', // on the disabled button, also when the stash is empty
     editResult: (game: string) => `Edit result of ${game}`,
   },
 

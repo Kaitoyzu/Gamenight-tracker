@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { DachshundBar } from './art/Dachshund';
 import { barPercent, type RankedPlayer } from '@/domain/scoring';
 
@@ -8,13 +8,15 @@ interface Props {
   from?: Record<string, number>;
   /** Called once the move from `from` has played. */
   onPlayed?(): void;
+  /** Night screen: five rows fill the window (`.standings-fit` in index.css). */
+  fit?: boolean;
 }
 
 const SETTLE_MS = 250; // old standings stay this long before moving
 const MOVE_MS = 500; // length of the move
 
 /** Large, table-readable leaderboard: every player is a dachshund, the longest one leads. */
-export function Leaderboard({ ranked, from, onPlayed }: Props) {
+export function Leaderboard({ ranked, from, onPlayed, fit }: Props) {
   const [settled, setSettled] = useState(!from);
   useEffect(() => {
     const t = setTimeout(() => setSettled(true), SETTLE_MS);
@@ -41,17 +43,17 @@ export function Leaderboard({ ranked, from, onPlayed }: Props) {
   });
 
   return (
-    <div className="mb-6 mt-2">
+    <div className={fit ? 'standings-fit' : 'standings'} style={{ '--players': shown.length } as CSSProperties}>
       {shown.map((r, i) => (
         <div
           key={r.player.id}
           ref={(el) => { if (el) rows.current.set(r.player.id, el); else rows.current.delete(r.player.id); }}
-          className="grid grid-cols-[70px_260px_1fr_150px] items-center gap-4 border-b-2 border-tint py-2.5"
+          className="standings-row"
         >
-          <div className={`text-center text-[40px] font-extrabold ${i === 0 ? 'text-brown' : ''}`}>{i + 1}</div>
-          <div className="truncate text-[34px] font-extrabold">{r.player.name}</div>
-          <div className="h-[100px]"><DachshundBar pct={barPercent(r.points, max)} /></div>
-          <div className={`text-right text-[56px] font-extrabold tracking-tight ${i === 0 ? 'text-brown' : ''}`}>{r.points}</div>
+          <div className={`standings-rank ${i === 0 ? 'text-brown' : ''}`}>{i + 1}</div>
+          <div className="standings-name">{r.player.name}</div>
+          <div><DachshundBar pct={barPercent(r.points, max)} /></div>
+          <div className={`standings-points ${i === 0 ? 'text-brown' : ''}`}>{r.points}</div>
         </div>
       ))}
     </div>

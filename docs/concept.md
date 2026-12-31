@@ -38,7 +38,10 @@ First sketch (v1):
    The history is a table with one line per night: a running night first and highlighted, then the
    newest first. It shows 10 finished nights, "Show all" opens the rest. A night without games has
    no winner and shows "No games" (issue #3).
-2. Night in progress: running leaderboard, current game, "add game result" button
+2. Night in progress: the leaderboard fills the window, without a header line (issue #54). Below it one
+   centered main button that draws the next game, and "Manually add game result" as a quiet link. The game
+   history and the game stash start right below the window, a small arrow at its lower edge hints at them.
+   Rows are never smaller than with five players; with more, the leaderboard gets longer than the window.
 3. Add result: pick the game, then adjust points per player with a +/- control
    behind each player's name
 4. Night summary: final standings, "winner of the night" moment
@@ -73,7 +76,9 @@ Behaviour rules (decided in the review of PRs #18-#26, December 2026):
   first (issue #30).
 - Game pool: the wheel needs at least 2 unplayed games. With 1 left the button
   becomes "Start final game" (straight to the result screen, no wheel); with none
-  left it reads "No games left :(". Pool entries whose game is missing show as
+  left, or an empty pool, it is disabled and reads "No games left :(". A result can
+  always be added by hand, for any game. A drawn game opens the result screen at once;
+  it is not stored as a current game (issue #54). Pool entries whose game is missing show as
   "Unknown game" and are never spun or picked. Played games stay in the pool
   (issue #27).
 - Teams: "Form packs" lives on the add-result screen. At least 3 players and at

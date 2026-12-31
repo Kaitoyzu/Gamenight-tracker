@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import { Header } from './components/Header';
 import { ScrollToTop } from './components/ScrollToTop';
 import HomePage from './pages/HomePage';
@@ -10,10 +10,11 @@ import SummaryPage from './pages/SummaryPage';
 
 export default function App() {
   const { pathname } = useLocation();
+  const onNight = useMatch('/night/:id');
   return (
     <>
       <ScrollToTop />
-      {pathname !== '/' && <Header />} {/* the start page has its own, bigger title */}
+      {pathname !== '/' && !onNight && <Header />} {/* the start page has its own title, the night screen is the table display */}
       <main className="mx-auto max-w-[1800px] px-14 pb-16 pt-10">
         <Routes>
           <Route path="/" element={<HomePage />} />

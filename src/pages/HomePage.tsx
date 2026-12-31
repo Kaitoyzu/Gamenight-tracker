@@ -33,7 +33,7 @@ export default function HomePage() {
         {history.length === 0 ? <EmptyState text={copy.home.historyEmpty} /> : <HistoryTable entries={history} />}
         {history.length > 0 && (
           <div className="mt-7 text-center">
-            <button className="cursor-pointer text-base underline" onClick={async () => downloadText('board-and-burrow.json', await exportJson())}>
+            <button className="cursor-pointer text-base underline" onClick={async () => downloadText('boards-and-burrows.json', await exportJson())}>
               {copy.home.export}
             </button>
           </div>

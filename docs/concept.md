@@ -1,7 +1,7 @@
 PROJECT CONCEPT: DACHSHUND GAME NIGHT TRACKER
 =============================================
 
-Name: Board & Burrow (was Long Boi Lounge until December 2026, the repository keeps that name)
+Name: Boards & Burrows (was Long Boi Lounge until December 2026, the repository keeps that name)
 In the texts of the app a night is a "chase"; this document and the code say "night". All texts: src/copy.ts
 
 
